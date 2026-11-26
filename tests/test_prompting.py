@@ -28,9 +28,11 @@ from training.inference.brand import (
     render_three_team_example,
 )
 from training.inference.llama_client import (
+    ChatResult,
     EmptyAnswerError,
     LlamaServerClient,
 )
+from training.inference.routing import classify_message
 from training.inference.prompting import (
     DEFAULT_TEMPLATE_PATH,
     PLACEHOLDERS,
@@ -436,3 +438,66 @@ def test_prompt_fits_the_size_budget(system):
 
 def test_prompt_contains_no_currency_or_contact_patterns(system):
     assert CONTACT_OR_CURRENCY.search(system.body) is None
+
+
+def test_ask_routes_profile_defined_request_without_calling_model(system):
+    client, sent = capturing_client()
+    message = "Does the bottle have a lid?"
+    decision = classify_message(message, load_profile())
+
+    assert decision.status == "routed"
+    assert decision.response is not None
+
+    reply = PromptedChat(system, client).ask([user(message)])
+
+    assert reply.content == decision.response
+    assert reply.chat.finish_reason == "python_routed"
+    assert reply.chat.prompt_tokens is None
+    assert reply.chat.completion_tokens is None
+    assert reply.chat.timings == {}
+    assert reply.chat.wall_seconds == 0.0
+    assert reply.prompt == system.record()
+    assert sent == []
+
+
+def test_ask_ambiguous_message_requests_clarification_without_calling_model(system):
+    client, sent = capturing_client()
+
+    reply = PromptedChat(system, client).ask([user("I have a problem with my order.")])
+
+    assert reply.content == "Could you clarify what you need help with?"
+    assert reply.chat.finish_reason == "python_ambiguous"
+    assert reply.chat.prompt_tokens is None
+    assert reply.chat.completion_tokens is None
+    assert reply.chat.timings == {}
+    assert reply.chat.wall_seconds == 0.0
+    assert reply.prompt == system.record()
+    assert sent == []
+
+
+def test_ask_classifies_only_the_latest_user_message(system):
+    client, sent = capturing_client(reply_content="Hello!")
+
+    conversation = [
+        user("Does the bottle have a lid?"),
+        assistant("I can help with that."),
+        user("Hi"),
+    ]
+    reply = PromptedChat(system, client).ask(conversation)
+
+    assert reply.content == "Hello!"
+    assert reply.chat.finish_reason == "stop"
+    assert len(sent) == 1
+    assert sent[0]["messages"][-1] == user("Hi")
+
+
+def test_python_handled_reply_is_a_compatible_chat_result(system):
+    client, sent = capturing_client()
+
+    reply = PromptedChat(system, client).ask([user("Does the bottle have a lid?")])
+
+    assert isinstance(reply.chat, ChatResult)
+    assert isinstance(reply.prompt, dict)
+    assert reply.prompt == system.record()
+    assert reply.content == reply.chat.content
+    assert sent == []

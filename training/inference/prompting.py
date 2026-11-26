@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +46,7 @@ from training.inference.brand import (
     render_unknown_facts,
 )
 from training.inference.llama_client import ChatResult, GenerationSettings, LlamaServerClient
+from training.inference.routing import classify_message
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TEMPLATE_PATH = ROOT / "prompts" / "support_system_v1.md"
@@ -81,6 +82,7 @@ class SystemPrompt:
     profile_file_sha256: str
     template_sha256: str
     prompt_sha256: str
+    _profile: Profile = field(repr=False, compare=False)
 
     def record(self) -> dict[str, str]:
         return {
@@ -209,6 +211,7 @@ def load_system_prompt(
         profile_file_sha256=profile.file_sha256,
         template_sha256=_sha256(body),
         prompt_sha256=_sha256(rendered),
+        _profile=profile,
     )
 
 
@@ -245,7 +248,7 @@ def build_messages(system: SystemPrompt, conversation: list[dict[str, Any]]) -> 
 
 
 class PromptedChat:
-    """The intended path to the model. ask() always places the rendered system prompt first."""
+    """Validate and classify each message before using the model when appropriate."""
 
     def __init__(self, system: SystemPrompt, client: LlamaServerClient) -> None:
         if not isinstance(system, SystemPrompt):
@@ -264,5 +267,29 @@ class PromptedChat:
         settings: GenerationSettings | None = None,
     ) -> PromptedReply:
         messages = build_messages(self._system, conversation)
-        chat = self._client.chat(messages, settings or GenerationSettings())
+        decision = classify_message(conversation[-1]["content"], self._system._profile)
+
+        if decision.status == "routed":
+            if not decision.response:
+                raise PromptError("the router returned a routed decision without a response")
+            chat = ChatResult(
+                content=decision.response,
+                finish_reason="python_routed",
+                prompt_tokens=None,
+                completion_tokens=None,
+                timings={},
+                wall_seconds=0.0,
+            )
+        elif decision.status == "ambiguous":
+            chat = ChatResult(
+                content="Could you clarify what you need help with?",
+                finish_reason="python_ambiguous",
+                prompt_tokens=None,
+                completion_tokens=None,
+                timings={},
+                wall_seconds=0.0,
+            )
+        else:
+            chat = self._client.chat(messages, settings or GenerationSettings())
+
         return PromptedReply(chat=chat, prompt=self._system.record())

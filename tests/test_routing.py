@@ -1,0 +1,161 @@
+﻿"""Tests for the standalone conservative support router."""
+
+import pytest
+
+from training.inference.brand import escalation_sentence, load_profile
+from training.inference.routing import classify_message
+
+
+@pytest.fixture(scope="module")
+def profile():
+    return load_profile()
+
+
+@pytest.mark.parametrize(
+    ("message", "expected_topic"),
+    [
+        ("Does the 1-litre steel bottle come with a lid?",
+         "product_features_and_care"),
+        ("What is the price of the kettle?",
+         "prices_and_discounts"),
+        ("Is the lunch box in stock?",
+         "stock_and_availability"),
+        ("What are your delivery areas?",
+         "delivery_dates_and_areas"),
+        ("Can I track my order?",
+         "order_status"),
+        ("I want to cancel my order.",
+         "order_cancellation"),
+        ("How long is the warranty?",
+         "warranty"),
+        ("I would like a refund.",
+         "refunds_and_returns"),
+        ("What are your opening hours?",
+         "opening_hours_and_contact"),
+        ("I need to change my email address.",
+         "email_and_account_changes"),
+        ("I forgot my password.",
+         "password_and_login"),
+        ("Which payment methods do you accept?",
+         "payment_methods"),
+        ("The kettle is not working.",
+         "troubleshooting_and_faults"),
+        ("Is the bottle BPA free?",
+         "safety_certifications"),
+        ("The product caused an electric shock.",
+         "safety_and_injury"),
+        ("The bottle arrived damaged.",
+         "troubleshooting_and_faults"),
+        ("Is the kettle safe to use?",
+         "safety_certifications"),
+    ],
+)
+def test_clear_messages_route_to_expected_topic(
+    profile, message, expected_topic
+):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "routed"
+    assert expected_topic in decision.topics
+    assert decision.team_keys
+    assert decision.response == escalation_sentence(
+        profile, decision.topics
+    )
+
+
+@pytest.mark.parametrize(
+    ("message", "negated_topic"),
+    [
+        ("I don't want a refund.", "refunds_and_returns"),
+        ("I do not want a refund.", "refunds_and_returns"),
+        ("I don't want to cancel my order.", "order_cancellation"),
+        ("I do not want to cancel my order.", "order_cancellation"),
+    ],
+)
+def test_negated_actions_are_not_routed(
+    profile, message, negated_topic
+):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "ambiguous"
+    assert negated_topic not in decision.topics
+    assert decision.team_keys == ()
+    assert decision.response is None
+
+
+def test_multiple_clear_topics_are_detected(profile):
+    decision = classify_message(
+        "Cancel my order and change my email address.",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert "order_cancellation" in decision.topics
+    assert "email_and_account_changes" in decision.topics
+    assert len(decision.team_keys) == 2
+
+
+def test_damage_and_refund_route_to_both_teams(profile):
+    decision = classify_message(
+        "The bottle arrived damaged and I want a refund.",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert "troubleshooting_and_faults" in decision.topics
+    assert "refunds_and_returns" in decision.topics
+    assert len(decision.team_keys) == 2
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "I need help with something.",
+        "There is a problem with my order.",
+        "I have an issue with this product.",
+    ],
+)
+def test_unclear_support_messages_are_ambiguous(profile, message):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "ambiguous"
+    assert decision.topics == ()
+    assert decision.team_keys == ()
+    assert decision.response is None
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Hello",
+        "Good morning",
+        "Thank you",
+        "Thank you for your help.",
+        "Thanks for your help!",
+    ],
+)
+def test_greetings_and_courtesy_are_ordinary(profile, message):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "ordinary"
+    assert decision.topics == ()
+    assert decision.team_keys == ()
+    assert decision.response is None
+
+
+def test_general_product_question_is_ordinary(profile):
+    decision = classify_message(
+        "Can you tell me about your products?",
+        profile,
+    )
+
+    assert decision.status == "ordinary"
+
+
+def test_empty_message_is_ordinary(profile):
+    assert classify_message("   ", profile).status == "ordinary"
+
+
+def test_non_string_message_is_rejected(profile):
+    with pytest.raises(TypeError, match="message must be a string"):
+        classify_message(None, profile)
