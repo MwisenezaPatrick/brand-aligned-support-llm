@@ -159,3 +159,108 @@ def test_empty_message_is_ordinary(profile):
 def test_non_string_message_is_rejected(profile):
     with pytest.raises(TypeError, match="message must be a string"):
         classify_message(None, profile)
+
+# Milestone 4.3: additional routing behavior validation
+
+@pytest.mark.parametrize(
+    ("message", "expected_topic"),
+    [
+        ("Do you deliver to Mombasa?", "delivery_dates_and_areas"),
+        (
+            "Can you tell me when my order will arrive?",
+            "delivery_dates_and_areas",
+        ),
+        ("Is this item available?", "stock_and_availability"),
+    ],
+)
+def test_customer_wording_variations_route_correctly(
+    profile, message, expected_topic
+):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "routed"
+    assert expected_topic in decision.topics
+
+
+def test_delivery_and_payment_requests_route_to_both_topics(profile):
+    decision = classify_message(
+        "Do you deliver to Mombasa, and what payment methods do you accept?",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert "delivery_dates_and_areas" in decision.topics
+    assert "payment_methods" in decision.topics
+
+
+def test_negated_refund_does_not_suppress_damage_routing(profile):
+    decision = classify_message(
+        "I don't want a refund, but the bottle arrived damaged.",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert "refunds_and_returns" not in decision.topics
+    assert "troubleshooting_and_faults" in decision.topics
+
+
+def test_negated_cancellation_does_not_suppress_delivery_routing(profile):
+    decision = classify_message(
+        "I don't want to cancel my order, but can you deliver to Mombasa?",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert "order_cancellation" not in decision.topics
+    assert "delivery_dates_and_areas" in decision.topics
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "The charger gave me an electric shock.",
+        "The kettle caught fire.",
+        "The appliance burned my hand.",
+    ],
+)
+def test_safety_incidents_route_to_safety_team(profile, message):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "routed"
+    assert "safety_and_injury" in decision.topics
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "My order...",
+        "Something is wrong with my product.",
+        "I need help.",
+    ],
+)
+def test_incomplete_customer_messages_remain_ambiguous(
+    profile, message
+):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "ambiguous"
+    assert decision.topics == ()
+    assert decision.team_keys == ()
+    assert decision.response is None
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Do you sell kitchen appliances?",
+        "Can you tell me about your products?",
+        "Good evening, how are you?",
+    ],
+)
+def test_general_conversation_is_not_routed(profile, message):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "ordinary"
+    assert decision.topics == ()
+    assert decision.team_keys == ()
+    assert decision.response is None

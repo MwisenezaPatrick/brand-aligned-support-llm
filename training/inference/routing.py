@@ -41,7 +41,7 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "delivery_dates_and_areas",
         (
             r"\b(deliver|delivery|shipping|ship to|delivery area|"
-            r"delivery date|when will .* arrive)\b",
+            r"delivery date|when will .* arrive|when\b.*\bwill\b.*\barrive)\b",
         ),
     ),
     (
