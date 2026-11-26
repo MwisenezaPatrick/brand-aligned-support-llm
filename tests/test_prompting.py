@@ -32,7 +32,7 @@ from training.inference.llama_client import (
     EmptyAnswerError,
     LlamaServerClient,
 )
-from training.inference.routing import classify_message
+from training.inference.routing import RoutingDecision, classify_message
 from training.inference.prompting import (
     DEFAULT_TEMPLATE_PATH,
     PLACEHOLDERS,
@@ -501,3 +501,46 @@ def test_python_handled_reply_is_a_compatible_chat_result(system):
     assert reply.prompt == system.record()
     assert reply.content == reply.chat.content
     assert sent == []
+
+
+# Routing metadata exposed by PromptedReply
+
+
+def test_routed_reply_exposes_routing_metadata_without_calling_model(system):
+    client, sent = capturing_client()
+    message = "Does the bottle have a lid?"
+    expected = classify_message(message, load_profile())
+
+    reply = PromptedChat(system, client).ask([user(message)])
+
+    assert isinstance(reply.routing, RoutingDecision)
+    assert reply.routing == expected
+    assert reply.routing.status == "routed"
+    assert reply.model_called is False
+    assert sent == []
+
+
+def test_ambiguous_reply_exposes_routing_metadata_without_calling_model(system):
+    client, sent = capturing_client()
+    message = "I have a problem with my order."
+    expected = classify_message(message, load_profile())
+
+    reply = PromptedChat(system, client).ask([user(message)])
+
+    assert isinstance(reply.routing, RoutingDecision)
+    assert reply.routing == expected
+    assert reply.routing.status == "ambiguous"
+    assert reply.model_called is False
+    assert sent == []
+
+
+def test_ordinary_reply_exposes_routing_metadata_and_calls_model(system):
+    client, sent = capturing_client(reply_content="Hello!")
+
+    reply = PromptedChat(system, client).ask([user("Hi")])
+
+    assert isinstance(reply.routing, RoutingDecision)
+    assert reply.routing.status == "ordinary"
+    assert reply.model_called is True
+    assert reply.content == "Hello!"
+    assert len(sent) == 1

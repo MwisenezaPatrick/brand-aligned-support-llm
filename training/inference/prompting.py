@@ -46,7 +46,7 @@ from training.inference.brand import (
     render_unknown_facts,
 )
 from training.inference.llama_client import ChatResult, GenerationSettings, LlamaServerClient
-from training.inference.routing import classify_message
+from training.inference.routing import RoutingDecision, classify_message
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TEMPLATE_PATH = ROOT / "prompts" / "support_system_v1.md"
@@ -100,6 +100,8 @@ class PromptedReply:
 
     chat: ChatResult
     prompt: dict[str, str]
+    routing: RoutingDecision
+    model_called: bool
 
     @property
     def content(self) -> str:
@@ -268,6 +270,7 @@ class PromptedChat:
     ) -> PromptedReply:
         messages = build_messages(self._system, conversation)
         decision = classify_message(conversation[-1]["content"], self._system._profile)
+        model_called = False
 
         if decision.status == "routed":
             if not decision.response:
@@ -291,5 +294,11 @@ class PromptedChat:
             )
         else:
             chat = self._client.chat(messages, settings or GenerationSettings())
+            model_called = True
 
-        return PromptedReply(chat=chat, prompt=self._system.record())
+        return PromptedReply(
+            chat=chat,
+            prompt=self._system.record(),
+            routing=decision,
+            model_called=model_called,
+        )
