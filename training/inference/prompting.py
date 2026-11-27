@@ -47,6 +47,7 @@ from training.inference.brand import (
 )
 from training.inference.llama_client import ChatResult, GenerationSettings, LlamaServerClient
 from training.inference.routing import RoutingDecision, classify_message
+from training.inference.interaction_record import InteractionRecord
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TEMPLATE_PATH = ROOT / "prompts" / "support_system_v1.md"
@@ -96,12 +97,13 @@ class SystemPrompt:
 
 @dataclass(frozen=True)
 class PromptedReply:
-    """A reply together with the prompt record that a manifest must store."""
+    """A reply together with prompt and privacy-conscious interaction metadata."""
 
     chat: ChatResult
     prompt: dict[str, str]
     routing: RoutingDecision
     model_called: bool
+    interaction_record: InteractionRecord
 
     @property
     def content(self) -> str:
@@ -296,9 +298,25 @@ class PromptedChat:
             chat = self._client.chat(messages, settings or GenerationSettings())
             model_called = True
 
+        prompt_record = self._system.record()
+        interaction_record = InteractionRecord(
+            routing_status=decision.status,
+            topics=decision.topics,
+            team_keys=decision.team_keys,
+            model_called=model_called,
+            prompt_version=prompt_record["prompt_version"],
+            profile_version=prompt_record["profile_version"],
+            prompt_sha256=prompt_record["prompt_sha256"],
+            finish_reason=chat.finish_reason,
+            prompt_tokens=chat.prompt_tokens,
+            completion_tokens=chat.completion_tokens,
+            wall_seconds=chat.wall_seconds,
+        )
+
         return PromptedReply(
             chat=chat,
-            prompt=self._system.record(),
+            prompt=prompt_record,
             routing=decision,
             model_called=model_called,
+            interaction_record=interaction_record,
         )

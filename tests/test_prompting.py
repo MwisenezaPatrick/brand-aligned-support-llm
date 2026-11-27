@@ -33,6 +33,7 @@ from training.inference.llama_client import (
     LlamaServerClient,
 )
 from training.inference.routing import RoutingDecision, classify_message
+from training.inference.interaction_record import InteractionRecord
 from training.inference.prompting import (
     DEFAULT_TEMPLATE_PATH,
     PLACEHOLDERS,
@@ -544,3 +545,56 @@ def test_ordinary_reply_exposes_routing_metadata_and_calls_model(system):
     assert reply.model_called is True
     assert reply.content == "Hello!"
     assert len(sent) == 1
+
+
+@pytest.mark.parametrize(
+    ("message", "expected_status", "expected_model_called"),
+    [
+        ("What is the price?", "routed", False),
+        ("I have a problem with my order.", "ambiguous", False),
+        ("Hi", "ordinary", True),
+    ],
+)
+def test_ask_attaches_interaction_record(
+    system, message, expected_status, expected_model_called
+):
+    client, sent = capturing_client()
+    reply = PromptedChat(system, client).ask([user(message)])
+
+    record = reply.interaction_record
+
+    assert isinstance(record, InteractionRecord)
+    assert record.routing_status == expected_status
+    assert record.topics == reply.routing.topics
+    assert record.team_keys == reply.routing.team_keys
+    assert record.model_called is expected_model_called
+    assert record.prompt_version == system.prompt_version
+    assert record.profile_version == system.profile_version
+    assert record.prompt_sha256 == system.prompt_sha256
+    assert record.finish_reason == reply.chat.finish_reason
+    assert record.prompt_tokens == reply.chat.prompt_tokens
+    assert record.completion_tokens == reply.chat.completion_tokens
+    assert record.wall_seconds == reply.chat.wall_seconds
+
+    if expected_model_called:
+        assert record.prompt_tokens == 5
+        assert record.completion_tokens == 4
+        assert len(sent) == 1
+    else:
+        assert record.prompt_tokens is None
+        assert record.completion_tokens is None
+        assert record.wall_seconds == 0.0
+        assert sent == []
+
+
+def test_interaction_record_does_not_contain_customer_or_response_text(system):
+    customer_text = "PRIVATE_CUSTOMER_MESSAGE_9F31A7"
+    assistant_text = "PRIVATE_ASSISTANT_RESPONSE_6B42C8"
+    client, _ = capturing_client(reply_content=assistant_text)
+
+    reply = PromptedChat(system, client).ask([user(customer_text)])
+    serialized = reply.interaction_record.to_json()
+
+    assert customer_text not in serialized
+    assert assistant_text not in serialized
+    assert reply.interaction_record.model_called is True
