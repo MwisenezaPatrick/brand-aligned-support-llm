@@ -1,4 +1,4 @@
-﻿"""End-to-end tests for the interaction record pipeline."""
+"""End-to-end tests for the interaction record pipeline."""
 
 import json
 
@@ -61,13 +61,20 @@ def test_complete_interaction_pipeline(tmp_path):
     customer_messages = [
         "PRIVATE_ROUTED_MESSAGE_9F31A7: Does the bottle have a lid?",
         "PRIVATE_AMBIGUOUS_MESSAGE_8A21B4: I have a problem with my order.",
-        "PRIVATE_ORDINARY_MESSAGE_7C52D9: Can you tell me about your products?",
+        "PRIVATE_ORDINARY_MESSAGE_7C52D9",
     ]
 
     replies = [
         assistant.ask([user(message)])
-        for message in customer_messages
+        for message in customer_messages[:2]
     ]
+
+    replies.append(
+        assistant.ask([
+            user(customer_messages[2]),
+            user("What can you help me with?"),
+        ])
+    )
 
     assert [reply.routing.status for reply in replies] == [
         "routed",

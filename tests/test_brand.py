@@ -1,4 +1,4 @@
-﻿"""Tests for the brand profile and the escalation sentences built from it.
+"""Tests for the brand profile and the escalation sentences built from it.
 
 These read the committed profile or write temporary copies. No model is used. They verify
 the loader's refusals, the one-team and multi-team sentence rules, team order, duplicate
@@ -39,6 +39,7 @@ EXPECTED_ROUTING = {
     "prices_and_discounts": "sales_team",
     "stock_and_availability": "sales_team",
     "delivery_dates_and_areas": "logistics_team",
+    "delivery_availability": "logistics_team",
     "order_status": "logistics_team",
     "order_cancellation": "support_team",
     "warranty": "support_team",
@@ -49,6 +50,7 @@ EXPECTED_ROUTING = {
     "password_and_login": "account_team",
     "payment_methods": "payments_team",
     "product_features_and_care": "product_team",
+    "product_description": "product_team",
     "troubleshooting_and_faults": "product_team",
     "safety_certifications": "product_team",
     "product_not_in_catalogue": "product_team",
@@ -155,7 +157,10 @@ def test_unexpected_top_level_key_is_refused(tmp_path):
     refuse(tmp_path, r"unexpected key\(s\) in top level", data=data)
 
 
-@pytest.mark.parametrize("key", ["name", "notice", "language"])
+@pytest.mark.parametrize(
+    "key",
+    ["name", "notice", "language", "ambiguous_response"],
+)
 def test_missing_brand_field_is_refused(tmp_path, key):
     data = profile_data()
     del data["brand"][key]
@@ -178,6 +183,24 @@ def test_brand_language_must_be_english(tmp_path):
     data = profile_data()
     data["brand"]["language"] = "French"
     refuse(tmp_path, "brand.language must be", data=data)
+
+
+def test_ambiguous_response_is_loaded_from_profile(profile):
+    assert profile.ambiguous_response == "Could you clarify what you need help with?"
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["", "   ", "Please clarify", "First sentence. Second sentence."],
+)
+def test_invalid_ambiguous_response_is_refused(tmp_path, value):
+    data = profile_data()
+    data["brand"]["ambiguous_response"] = value
+    refuse(
+        tmp_path,
+        "brand.ambiguous_response",
+        data=data,
+    )
 
 
 def test_brand_notice_must_say_fictional_and_not_a_real_company(tmp_path):

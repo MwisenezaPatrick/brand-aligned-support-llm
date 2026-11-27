@@ -1,4 +1,4 @@
-﻿"""Brand profile: strict loading, validation, and escalation sentences built from the profile.
+"""Brand profile: strict loading, validation, and escalation sentences built from the profile.
 
 The profile is the only place where the brand, catalogue, teams, team order, routing, and
 unknown facts are defined. The prompt tables are rendered from it, so routing is never
@@ -39,7 +39,7 @@ ESCALATION_PREFIX = "I don't have that information, so I will pass your question
 TOP_LEVEL_KEYS = frozenset(
     {"profile_version", "synthetic", "brand", "catalogue", "teams", "team_order", "routing", "not_provided"}
 )
-BRAND_KEYS = frozenset({"name", "notice", "language"})
+BRAND_KEYS = frozenset({"name", "notice", "language", "ambiguous_response"})
 REQUIRED_LANGUAGE = "English"
 VERSION_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 KEY_PATTERN = re.compile(r"[a-z]+(?:_[a-z]+)*")
@@ -85,13 +85,13 @@ class _StrictLoader(yaml.SafeLoader):
 class Profile:
     profile_version: str
     brand_name: str
+    ambiguous_response: str
     catalogue: tuple[str, ...]
     teams: dict[str, str]
     team_order: tuple[str, ...]
     routing: dict[str, str]
     not_provided: dict[str, str]
     file_sha256: str
-
 
 def _yaml_problem(exc: yaml.YAMLError) -> str:
     problem = getattr(exc, "problem", None) or "syntax error"
@@ -115,6 +115,11 @@ def _check_text(value: Any, where: str) -> str:
     if "{" in value or "}" in value:
         raise ProfileError(f"{where} must not contain braces")
     return value
+def _check_single_sentence(value: Any, where: str) -> str:
+    text = _check_text(value, where).strip()
+    if not re.fullmatch(r"[^.!?\r\n]+[.!?]", text):
+        raise ProfileError(f"{where} must contain exactly one sentence")
+    return text
 
 
 def _check_key(name: Any, where: str) -> str:
@@ -225,6 +230,10 @@ def load_profile(path: Path = DEFAULT_PROFILE_PATH) -> Profile:
     if data["synthetic"] is not True:
         raise ProfileError("synthetic must be the boolean true")
     brand_name = _check_brand(data["brand"])
+    ambiguous_response = _check_single_sentence(
+        data["brand"]["ambiguous_response"],
+        "brand.ambiguous_response",
+    )
     catalogue = _check_catalogue(data["catalogue"])
     teams = _check_teams(data["teams"])
     team_order = _check_team_order(data["team_order"], teams)
@@ -234,6 +243,7 @@ def load_profile(path: Path = DEFAULT_PROFILE_PATH) -> Profile:
     return Profile(
         profile_version=version,
         brand_name=brand_name,
+        ambiguous_response=ambiguous_response,
         catalogue=catalogue,
         teams=teams,
         team_order=team_order,

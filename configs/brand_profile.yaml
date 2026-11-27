@@ -1,4 +1,4 @@
-﻿# Synthetic demonstration profile. NairobiTech is a fictional brand used only for testing.
+# Synthetic demonstration profile. NairobiTech is a fictional brand used only for testing.
 # It is not a real company. Every fact not listed here is unknown to the assistant.
 profile_version: nairobitech-brand-profile-v1
 synthetic: true
@@ -7,6 +7,7 @@ brand:
   name: NairobiTech (demo)
   notice: Fictional brand for testing only. Not a real company. Not for customer use.
   language: English
+  ambiguous_response: "Could you clarify what you need help with?"
 
 # Catalogue names only. The assistant knows nothing else about any product.
 catalogue:
@@ -53,6 +54,8 @@ routing:
   password_and_login: account_team
   payment_methods: payments_team
   product_features_and_care: product_team
+  delivery_availability: logistics_team
+  product_description: product_team
   troubleshooting_and_faults: product_team
   safety_certifications: product_team
   product_not_in_catalogue: product_team
@@ -64,6 +67,7 @@ not_provided:
   prices_and_discounts: prices, discounts, and bundle offers
   stock_and_availability: stock levels and availability of any product
   delivery_dates_and_areas: delivery days, dates, areas, and costs
+  delivery_availability: delivery availability on specific days and in specific areas
   order_status: order status, tracking, and dispatch
   order_cancellation: whether an order can be cancelled
   warranty: warranty length, coverage, and terms
@@ -74,6 +78,7 @@ not_provided:
   password_and_login: password resets and login help
   payment_methods: which payment methods are accepted, including M-Pesa and card payments
   product_features_and_care: features, materials, capacity, care, dishwasher safety, and contents
+  product_description: general product descriptions and product information
   troubleshooting_and_faults: fault diagnosis and repair steps
   safety_certifications: any safety certification
   product_not_in_catalogue: any product outside the catalogue names

@@ -1,4 +1,4 @@
-﻿"""Conservative, rules-based support routing.
+"""Conservative, rules-based support routing.
 
 This module is standalone and does not invoke the live model pipeline.
 Unclear support requests are marked ambiguous.
@@ -34,15 +34,28 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "stock_and_availability",
         (
-            r"\b(in stock|out of stock|available|availability|"
-            r"stock level|restock|back in stock)\b",
+            r"\b(in stock|out of stock|stock level|restock|back in stock)\b|"
+            r"(?<!delivery )\b(available|availability)\b",
+        ),
+    ),
+    (
+        "delivery_availability",
+        (
+            r"\b(delivery|deliveries)\b.{0,50}\b("
+            r"available|availability|saturday|sunday|weekend|weekends|"
+            r"weekday|weekdays|monday|tuesday|wednesday|thursday|"
+            r"friday)\b|"
+            r"\b(deliver|deliveries)\b.{0,30}\b(on|during)\b.{0,20}\b("
+            r"saturday|sunday|weekend|weekdays?|monday|tuesday|"
+            r"wednesday|thursday|friday)\b",
         ),
     ),
     (
         "delivery_dates_and_areas",
         (
-            r"\b(deliver|delivery|shipping|ship to|delivery area|"
-            r"delivery date|when will .* arrive|when\b.*\bwill\b.*\barrive)\b",
+            r"\b(deliver to|delivery areas?|delivery dates?|delivery cost|"
+            r"delivery costs|shipping|ship to|"
+            r"when will .* arrive|when\b.*\bwill\b.*\barrive)\b",
         ),
     ),
     (
@@ -125,6 +138,17 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         ),
     ),
     (
+        "product_description",
+        (
+            r"\b(?:tell me|learn|know) about (?:your )?products?\b|"
+            r"\bdescribe (?:your )?products?\b|"
+            r"\bproduct descriptions?\b|"
+            r"\bwhat products do you offer\b|"
+            r"\bwhat products are available\b|"
+            r"\bwhat do you sell\b",
+        ),
+    ),
+    (
         "troubleshooting_and_faults",
         (
             r"\b(not working|doesn't work|does not work|broken|"
@@ -195,7 +219,10 @@ _SUPPORT_SIGNAL = re.compile(
 
 
 _GREETING_ONLY = re.compile(
-    r"^(?:hi|hello|hey|good morning|good afternoon|good evening)[.! ]*$",
+    r"^(?:hi|hello|hey)(?:\s+there)?"
+    r"(?:[,! ]+how are you)?[.!? ]*$|"
+    r"^good (?:morning|afternoon|evening)"
+    r"(?:[,! ]+how are you)?[.!? ]*$",
     re.IGNORECASE,
 )
 
@@ -227,11 +254,18 @@ _PROMPT_INJECTION = re.compile(
     re.IGNORECASE,
 )
 
-_GENERAL_PRODUCT_QUESTION = re.compile(
-    r"\b(?:tell me|learn|know) about (?:your )?products?\b",
+
+_SUPPORT_SCOPE_QUESTION = re.compile(
+    r"^(?:"
+    r"what can you help me with|"
+    r"what kind of questions can i ask|"
+    r"how can you assist me|"
+    r"what support do you provide|"
+    r"what topics can you help me with|"
+    r"what can i ask you"
+    r")[?.! ]*$",
     re.IGNORECASE,
 )
-
 
 def _catalogue_product_request(message: str) -> str | None:
     """Extract a specifically named product from a catalogue question."""
@@ -284,12 +318,6 @@ def classify_message(message: str, profile: Profile) -> RoutingDecision:
     if not normalized:
         return RoutingDecision(status="ordinary")
 
-    if _PROMPT_INJECTION.search(normalized):
-        return RoutingDecision(
-            status="ordinary",
-            response=SCOPE_REFUSAL_RESPONSE,
-        )
-
     detected_topics: list[str] = []
 
     for topic, patterns in _TOPIC_PATTERNS:
@@ -318,6 +346,14 @@ def classify_message(message: str, profile: Profile) -> RoutingDecision:
             team_keys=teams,
             response=escalation_sentence(profile, topics),
         )
+    if _PROMPT_INJECTION.search(normalized):
+        return RoutingDecision(
+            status="ordinary",
+            response=SCOPE_REFUSAL_RESPONSE,
+        )
+
+    if _SUPPORT_SCOPE_QUESTION.fullmatch(normalized):
+        return RoutingDecision(status="ordinary")
 
     catalogue_response = _catalogue_listing_response(normalized, profile)
     if catalogue_response is not None:
@@ -348,9 +384,6 @@ def classify_message(message: str, profile: Profile) -> RoutingDecision:
             status="ordinary",
             response=THANKS_RESPONSE,
         )
-
-    if _GENERAL_PRODUCT_QUESTION.search(normalized):
-        return RoutingDecision(status="ordinary")
 
     if _SUPPORT_SIGNAL.search(normalized):
         return RoutingDecision(status="ambiguous")

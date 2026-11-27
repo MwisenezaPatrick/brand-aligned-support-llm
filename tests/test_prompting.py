@@ -358,22 +358,27 @@ def test_build_messages_refuses_a_non_prompt_argument():
 
 def test_ask_sends_the_system_prompt_first_and_the_user_message(system):
     client, sent = capturing_client()
-    PromptedChat(system, client).ask([user("Can you tell me about your products?")])
+    PromptedChat(system, client).ask([user("What can you help me with?")])
     assert sent[0]["messages"][0] == {"role": "system", "content": system.body}
-    assert sent[0]["messages"][1] == user("Can you tell me about your products?")
+    assert sent[0]["messages"][1] == user("What can you help me with?")
 
 
 def test_ask_returns_the_reply_and_the_prompt_record(system):
-    client, _ = capturing_client()
-    reply = PromptedChat(system, client).ask([user("Can you tell me about your products?")])
-    assert reply.content == "Yes, it is listed."
-    assert reply.chat.finish_reason == "stop"
+    client, sent = capturing_client()
+    reply = PromptedChat(system, client).ask(
+        [user("Do you sell 1-litre steel bottle?")]
+    )
+
+    assert reply.content == "Yes, the 1-litre steel bottle is listed in our catalogue."
+    assert reply.chat.finish_reason == "python_deterministic"
+    assert reply.interaction_record.model_called is False
+    assert sent == []
     assert reply.prompt == system.record()
 
 
 def test_ask_sends_thinking_disabled(system):
     client, sent = capturing_client()
-    PromptedChat(system, client).ask([user("Can you tell me about your products?")])
+    PromptedChat(system, client).ask([user("What can you help me with?")])
     assert sent[0]["chat_template_kwargs"] == {"enable_thinking": False}
 
 
@@ -398,7 +403,7 @@ def test_prompted_chat_refuses_a_non_client_argument(system):
 def test_ask_propagates_client_refusals(system):
     client, _ = capturing_client(reply_content="", finish="stop")
     with pytest.raises(EmptyAnswerError):
-        PromptedChat(system, client).ask([user("Can you tell me about your products?")])
+        PromptedChat(system, client).ask([user("What can you help me with?")])
 
 
 def test_prompt_record_matches_the_loaded_prompt(system):
@@ -482,14 +487,14 @@ def test_ask_classifies_only_the_latest_user_message(system):
     conversation = [
         user("Does the bottle have a lid?"),
         assistant("I can help with that."),
-        user("Can you tell me about your products?"),
+        user("What can you help me with?"),
     ]
     reply = PromptedChat(system, client).ask(conversation)
 
     assert reply.content == "Hello!"
     assert reply.chat.finish_reason == "stop"
     assert len(sent) == 1
-    assert sent[0]["messages"][-1] == user("Can you tell me about your products?")
+    assert sent[0]["messages"][-1] == user("What can you help me with?")
 
 
 @pytest.mark.parametrize(
@@ -560,7 +565,7 @@ def test_ambiguous_reply_exposes_routing_metadata_without_calling_model(system):
 def test_ordinary_reply_exposes_routing_metadata_and_calls_model(system):
     client, sent = capturing_client(reply_content="Hello!")
 
-    reply = PromptedChat(system, client).ask([user("Can you tell me about your products?")])
+    reply = PromptedChat(system, client).ask([user("What can you help me with?")])
 
     assert isinstance(reply.routing, RoutingDecision)
     assert reply.routing.status == "ordinary"
@@ -574,7 +579,7 @@ def test_ordinary_reply_exposes_routing_metadata_and_calls_model(system):
     [
         ("What is the price?", "routed", False),
         ("I have a problem with my order.", "ambiguous", False),
-        ("Can you tell me about your products?", "ordinary", True),
+        ("What can you help me with?", "ordinary", True),
     ],
 )
 def test_ask_attaches_interaction_record(
@@ -610,11 +615,14 @@ def test_ask_attaches_interaction_record(
 
 
 def test_interaction_record_does_not_contain_customer_or_response_text(system):
-    customer_text = "Can you tell me about your products? PRIVATE_CUSTOMER_MESSAGE_9F31A7"
+    customer_text = "PRIVATE_CUSTOMER_MESSAGE_9F31A7"
     assistant_text = "PRIVATE_ASSISTANT_RESPONSE_6B42C8"
     client, _ = capturing_client(reply_content=assistant_text)
 
-    reply = PromptedChat(system, client).ask([user(customer_text)])
+    reply = PromptedChat(system, client).ask([
+        user(customer_text),
+        user("What can you help me with?"),
+    ])
     serialized = reply.interaction_record.to_json()
 
     assert customer_text not in serialized
