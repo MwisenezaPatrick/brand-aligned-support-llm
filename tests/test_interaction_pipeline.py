@@ -85,10 +85,13 @@ def test_complete_interaction_pipeline(tmp_path):
     assert [reply.model_called for reply in replies] == [
         False,
         False,
-        True,
+        False,
     ]
 
-    assert len(model_requests) == 1
+    assert replies[2].chat.finish_reason == "python_deterministic"
+    assert replies[2].chat.prompt_tokens is None
+    assert replies[2].chat.completion_tokens is None
+    assert len(model_requests) == 0
 
     records = [reply.interaction_record for reply in replies]
 
@@ -130,25 +133,18 @@ def test_complete_interaction_pipeline(tmp_path):
         "ordinary": 100 / 3,
     })
 
-    assert analytics.model_calls == 1
-    assert analytics.model_call_rate_percent == pytest.approx(100 / 3)
+    assert analytics.model_calls == 0
+    assert analytics.model_call_rate_percent == 0.0
 
-    assert analytics.total_prompt_tokens == 5
-    assert analytics.prompt_token_records == 1
+    assert analytics.total_prompt_tokens == 0
+    assert analytics.prompt_token_records == 0
 
-    assert analytics.total_completion_tokens == 4
-    assert analytics.completion_token_records == 1
+    assert analytics.total_completion_tokens == 0
+    assert analytics.completion_token_records == 0
 
-    assert analytics.average_model_wall_seconds is not None
-    assert analytics.minimum_model_wall_seconds is not None
-    assert analytics.maximum_model_wall_seconds is not None
-
-    assert analytics.minimum_model_wall_seconds >= 0
-    assert (
-        analytics.minimum_model_wall_seconds
-        <= analytics.average_model_wall_seconds
-        <= analytics.maximum_model_wall_seconds
-    )
+    assert analytics.average_model_wall_seconds is None
+    assert analytics.minimum_model_wall_seconds is None
+    assert analytics.maximum_model_wall_seconds is None
 
     # Verify that customer and assistant conversation text was not exported.
     for private_text in customer_messages:

@@ -267,6 +267,37 @@ _SUPPORT_SCOPE_QUESTION = re.compile(
     re.IGNORECASE,
 )
 
+
+_SUPPORT_SCOPE_AREAS = (
+    "product information and care",
+    "pricing and stock",
+    "orders and delivery",
+    "returns and warranty",
+    "payments and accounts",
+    "troubleshooting and safety",
+    "complaints and privacy",
+)
+
+
+def _join_items(items: tuple[str, ...]) -> str:
+    """Join a non-empty sequence using an Oxford comma."""
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + ", and " + items[-1]
+
+
+def _support_scope_response(profile: Profile) -> str:
+    """Describe supported question areas and their configured teams."""
+    areas = _join_items(_SUPPORT_SCOPE_AREAS)
+    teams = _join_items(
+        tuple(profile.teams[key] for key in profile.team_order)
+    )
+
+    return (
+        f"I can help direct questions about {areas}. "
+        f"These questions are directed to {teams}, as appropriate."
+    )
+
 def _catalogue_product_request(message: str) -> str | None:
     """Extract a specifically named product from a catalogue question."""
     patterns = (
@@ -353,7 +384,10 @@ def classify_message(message: str, profile: Profile) -> RoutingDecision:
         )
 
     if _SUPPORT_SCOPE_QUESTION.fullmatch(normalized):
-        return RoutingDecision(status="ordinary")
+        return RoutingDecision(
+            status="ordinary",
+            response=_support_scope_response(profile),
+        )
 
     catalogue_response = _catalogue_listing_response(normalized, profile)
     if catalogue_response is not None:

@@ -1,4 +1,4 @@
-﻿"""Render the approved system prompt from the brand profile, and send chats through it.
+"""Render the approved system prompt from the brand profile, and send chats through it.
 
 The template file has a two-key header, one line that is exactly '---', and a body with the
 five placeholders {{CATALOGUE}}, {{ESCALATION_TABLE}}, {{ROUTING_TABLE}},
@@ -32,6 +32,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from training.inference.brand import (
@@ -329,3 +331,12 @@ class PromptedChat:
             model_called=model_called,
             interaction_record=interaction_record,
         )
+@contextmanager
+def prompted_chat_session(
+    system: SystemPrompt | None = None,
+) -> Iterator[PromptedChat]:
+    """Open an approved PromptedChat session and close its local client."""
+    resolved_system = system if system is not None else load_system_prompt()
+
+    with LlamaServerClient() as client:
+        yield PromptedChat(resolved_system, client)

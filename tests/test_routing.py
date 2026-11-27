@@ -253,13 +253,32 @@ def test_empty_message_is_ordinary(profile):
         "What can I ask you?",
     ],
 )
-def test_support_scope_questions_are_model_eligible(profile, message):
+def test_support_scope_questions_use_deterministic_response(
+    profile, message
+):
     decision = classify_message(message, profile)
 
     assert decision.status == "ordinary"
     assert decision.topics == ()
     assert decision.team_keys == ()
-    assert decision.response is None
+    assert decision.response is not None
+
+    for area in (
+        "product information and care",
+        "pricing and stock",
+        "orders and delivery",
+        "returns and warranty",
+        "payments and accounts",
+        "troubleshooting and safety",
+        "complaints and privacy",
+    ):
+        assert area in decision.response
+
+    for team_key in profile.team_order:
+        assert profile.teams[team_key] in decision.response
+
+    assert decision.response.count(". ") == 1
+    assert decision.response.endswith(".")
 
 
 def test_support_scope_question_with_injection_is_refused(profile):

@@ -356,7 +356,13 @@ def test_build_messages_refuses_a_non_prompt_argument():
 # PromptedChat and the wrapper
 
 
-def test_ask_sends_the_system_prompt_first_and_the_user_message(system):
+def test_ask_sends_the_system_prompt_first_and_the_user_message(
+    system, monkeypatch
+):
+    monkeypatch.setattr(
+        "training.inference.prompting.classify_message",
+        lambda message, profile: RoutingDecision(status="ordinary"),
+    )
     client, sent = capturing_client()
     PromptedChat(system, client).ask([user("What can you help me with?")])
     assert sent[0]["messages"][0] == {"role": "system", "content": system.body}
@@ -376,7 +382,11 @@ def test_ask_returns_the_reply_and_the_prompt_record(system):
     assert reply.prompt == system.record()
 
 
-def test_ask_sends_thinking_disabled(system):
+def test_ask_sends_thinking_disabled(system, monkeypatch):
+    monkeypatch.setattr(
+        "training.inference.prompting.classify_message",
+        lambda message, profile: RoutingDecision(status="ordinary"),
+    )
     client, sent = capturing_client()
     PromptedChat(system, client).ask([user("What can you help me with?")])
     assert sent[0]["chat_template_kwargs"] == {"enable_thinking": False}
@@ -400,7 +410,11 @@ def test_prompted_chat_refuses_a_non_client_argument(system):
         PromptedChat(system, "not a client")
 
 
-def test_ask_propagates_client_refusals(system):
+def test_ask_propagates_client_refusals(system, monkeypatch):
+    monkeypatch.setattr(
+        "training.inference.prompting.classify_message",
+        lambda message, profile: RoutingDecision(status="ordinary"),
+    )
     client, _ = capturing_client(reply_content="", finish="stop")
     with pytest.raises(EmptyAnswerError):
         PromptedChat(system, client).ask([user("What can you help me with?")])
@@ -481,7 +495,11 @@ def test_ask_ambiguous_message_requests_clarification_without_calling_model(syst
     assert sent == []
 
 
-def test_ask_classifies_only_the_latest_user_message(system):
+def test_ask_classifies_only_the_latest_user_message(system, monkeypatch):
+    monkeypatch.setattr(
+        "training.inference.prompting.classify_message",
+        lambda message, profile: RoutingDecision(status="ordinary"),
+    )
     client, sent = capturing_client(reply_content="Hello!")
 
     conversation = [
@@ -562,7 +580,13 @@ def test_ambiguous_reply_exposes_routing_metadata_without_calling_model(system):
     assert sent == []
 
 
-def test_ordinary_reply_exposes_routing_metadata_and_calls_model(system):
+def test_ordinary_reply_exposes_routing_metadata_and_calls_model(
+    system, monkeypatch
+):
+    monkeypatch.setattr(
+        "training.inference.prompting.classify_message",
+        lambda message, profile: RoutingDecision(status="ordinary"),
+    )
     client, sent = capturing_client(reply_content="Hello!")
 
     reply = PromptedChat(system, client).ask([user("What can you help me with?")])
@@ -583,8 +607,13 @@ def test_ordinary_reply_exposes_routing_metadata_and_calls_model(system):
     ],
 )
 def test_ask_attaches_interaction_record(
-    system, message, expected_status, expected_model_called
+    system, message, expected_status, expected_model_called, monkeypatch
 ):
+    if expected_model_called:
+        monkeypatch.setattr(
+            "training.inference.prompting.classify_message",
+            lambda message, profile: RoutingDecision(status="ordinary"),
+        )
     client, sent = capturing_client()
     reply = PromptedChat(system, client).ask([user(message)])
 
@@ -614,7 +643,13 @@ def test_ask_attaches_interaction_record(
         assert sent == []
 
 
-def test_interaction_record_does_not_contain_customer_or_response_text(system):
+def test_interaction_record_does_not_contain_customer_or_response_text(
+    system, monkeypatch
+):
+    monkeypatch.setattr(
+        "training.inference.prompting.classify_message",
+        lambda message, profile: RoutingDecision(status="ordinary"),
+    )
     customer_text = "PRIVATE_CUSTOMER_MESSAGE_9F31A7"
     assistant_text = "PRIVATE_ASSISTANT_RESPONSE_6B42C8"
     client, _ = capturing_client(reply_content=assistant_text)
