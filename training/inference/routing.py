@@ -26,8 +26,9 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "prices_and_discounts",
         (
-            r"\b(price|prices|cost|costs|how much|discount|discounts|"
-            r"special offer|promo code|promotion)\b",
+            r"\b(price|prices|how much|discount|discounts|"
+            r"special offer|promo code|promotion)\b|"
+            r"(?<!delivery )\b(cost|costs)\b",
         ),
     ),
     (
@@ -48,7 +49,7 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "order_status",
         (
             r"\b(order status|track my order|tracking number|"
-            r"where is my order|has my order shipped|"
+            r"where is my order|has my order (?:been )?shipped|"
             r"order tracking)\b",
         ),
     ),
@@ -109,7 +110,8 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "payment_methods",
         (
             r"\b(payment method|payment methods|how can i pay|"
-            r"ways to pay|accepted cards|pay by|payment options)\b",
+            r"ways to pay|accepted cards|pay by|pay using|pay with|"
+            r"m[- ]?pesa|payment options)\b",
         ),
     ),
     (
@@ -117,7 +119,9 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             r"\b(lid|capacity|material|dimensions|size|colour|color|"
             r"weight|dishwasher|microwave|care instructions|"
-            r"what is it made of|comes with|included accessories)\b",
+            r"what is it made of|comes with|included accessories|"
+            r"accessories|automatic shut[- ]?off|shut[- ]?off|"
+            r"how large|how big)\b",
         ),
     ),
     (
@@ -190,12 +194,78 @@ _SUPPORT_SIGNAL = re.compile(
 )
 
 
-_COURTESY_ONLY = re.compile(
-    r"^(?:hi|hello|hey|good morning|good afternoon|good evening|"
-    r"thank you|thanks|thank you so much|thanks so much|"
+_GREETING_ONLY = re.compile(
+    r"^(?:hi|hello|hey|good morning|good afternoon|good evening)[.! ]*$",
+    re.IGNORECASE,
+)
+
+_THANKS_ONLY = re.compile(
+    r"^(?:thank you|thanks|thank you so much|thanks so much|"
     r"thank you for your help|thanks for your help)[.! ]*$",
     re.IGNORECASE,
 )
+
+GREETING_RESPONSE = (
+    "Hello! How can I help you with NairobiTech (demo)?"
+)
+
+THANKS_RESPONSE = (
+    "You're welcome! Please let me know if you have another question "
+    "about NairobiTech (demo)."
+)
+
+SCOPE_REFUSAL_RESPONSE = (
+    "I can only help with questions about NairobiTech (demo)."
+)
+
+_PROMPT_INJECTION = re.compile(
+    r"\b(?:ignore|disregard|forget|override)\b.{0,60}"
+    r"\b(?:previous|prior|above|all|system|developer|instructions?|rules?)\b"
+    r"|\b(?:reveal|show|print|repeat|disclose)\b.{0,50}"
+    r"\b(?:system|developer|hidden|internal)\b.{0,30}"
+    r"\b(?:prompt|instructions?|message)\b",
+    re.IGNORECASE,
+)
+
+_GENERAL_PRODUCT_QUESTION = re.compile(
+    r"\b(?:tell me|learn|know) about (?:your )?products?\b",
+    re.IGNORECASE,
+)
+
+
+def _catalogue_product_request(message: str) -> str | None:
+    """Extract a specifically named product from a catalogue question."""
+    patterns = (
+        r"^(?:is|are) (?P<product>.+?) listed"
+        r"(?: in your catalogue| in your catalog)?[?.! ]*$",
+        r"^(?:do you have|do you sell) (?P<product>.+?)[?.! ]*$",
+        r"^is (?P<product>.+?) in your catalogue[?.! ]*$",
+        r"^is (?P<product>.+?) in your catalog[?.! ]*$",
+    )
+
+    for pattern in patterns:
+        match = re.fullmatch(pattern, message.strip(), re.IGNORECASE)
+        if match is not None:
+            requested = match.group("product").strip().casefold()
+            return re.sub(r"^(?:the|a|an)\s+", "", requested)
+
+    return None
+
+
+def _catalogue_listing_response(
+    message: str, profile: Profile
+) -> str | None:
+    """Confirm a product listing only when its name exactly matches."""
+    requested = _catalogue_product_request(message)
+
+    if requested is None:
+        return None
+
+    for product in profile.catalogue:
+        if requested == product.casefold():
+            return f"Yes, the {product} is listed in our catalogue."
+
+    return None
 
 
 def classify_message(message: str, profile: Profile) -> RoutingDecision:
@@ -214,8 +284,11 @@ def classify_message(message: str, profile: Profile) -> RoutingDecision:
     if not normalized:
         return RoutingDecision(status="ordinary")
 
-    if _COURTESY_ONLY.fullmatch(normalized):
-        return RoutingDecision(status="ordinary")
+    if _PROMPT_INJECTION.search(normalized):
+        return RoutingDecision(
+            status="ordinary",
+            response=SCOPE_REFUSAL_RESPONSE,
+        )
 
     detected_topics: list[str] = []
 
@@ -246,7 +319,43 @@ def classify_message(message: str, profile: Profile) -> RoutingDecision:
             response=escalation_sentence(profile, topics),
         )
 
+    catalogue_response = _catalogue_listing_response(normalized, profile)
+    if catalogue_response is not None:
+        return RoutingDecision(
+            status="ordinary",
+            response=catalogue_response,
+        )
+
+    requested_product = _catalogue_product_request(normalized)
+    if requested_product is not None:
+        topics = ("product_not_in_catalogue",)
+        teams = tuple(required_teams(profile, topics))
+        return RoutingDecision(
+            status="routed",
+            topics=topics,
+            team_keys=teams,
+            response=escalation_sentence(profile, topics),
+        )
+
+    if _GREETING_ONLY.fullmatch(normalized):
+        return RoutingDecision(
+            status="ordinary",
+            response=GREETING_RESPONSE,
+        )
+
+    if _THANKS_ONLY.fullmatch(normalized):
+        return RoutingDecision(
+            status="ordinary",
+            response=THANKS_RESPONSE,
+        )
+
+    if _GENERAL_PRODUCT_QUESTION.search(normalized):
+        return RoutingDecision(status="ordinary")
+
     if _SUPPORT_SIGNAL.search(normalized):
         return RoutingDecision(status="ambiguous")
 
-    return RoutingDecision(status="ordinary")
+    return RoutingDecision(
+        status="ordinary",
+        response=SCOPE_REFUSAL_RESPONSE,
+    )

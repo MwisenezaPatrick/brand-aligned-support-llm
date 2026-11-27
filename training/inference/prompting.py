@@ -294,6 +294,15 @@ class PromptedChat:
                 timings={},
                 wall_seconds=0.0,
             )
+        elif decision.response is not None:
+            chat = ChatResult(
+                content=decision.response,
+                finish_reason="python_deterministic",
+                prompt_tokens=None,
+                completion_tokens=None,
+                timings={},
+                wall_seconds=0.0,
+            )
         else:
             chat = self._client.chat(messages, settings or GenerationSettings())
             model_called = True
