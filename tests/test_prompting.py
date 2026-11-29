@@ -1,4 +1,4 @@
-﻿"""Tests for the prompt harness. File-based and mocked: no model server or network is used.
+"""Tests for the prompt harness. File-based and mocked: no model server or network is used.
 
 What these tests verify:
 - the rendered prompt is built from the profile, and it records the right versions and hashes;
@@ -24,6 +24,7 @@ import pytest
 
 from training.inference.brand import (
     DEFAULT_PROFILE_PATH,
+    ProfileError,
     load_profile,
     render_three_team_example,
 )
@@ -462,7 +463,7 @@ def test_prompt_contains_no_currency_or_contact_patterns(system):
 
 def test_ask_routes_profile_defined_request_without_calling_model(system):
     client, sent = capturing_client()
-    message = "Does the bottle have a lid?"
+    message = "Does the bottle have a handle?"
     decision = classify_message(message, load_profile())
 
     assert decision.status == "routed"
@@ -503,7 +504,7 @@ def test_ask_classifies_only_the_latest_user_message(system, monkeypatch):
     client, sent = capturing_client(reply_content="Hello!")
 
     conversation = [
-        user("Does the bottle have a lid?"),
+        user("Does the bottle have a handle?"),
         assistant("I can help with that."),
         user("What can you help me with?"),
     ]
@@ -540,7 +541,7 @@ def test_scope_refusal_does_not_call_model(system, message):
 def test_python_handled_reply_is_a_compatible_chat_result(system):
     client, sent = capturing_client()
 
-    reply = PromptedChat(system, client).ask([user("Does the bottle have a lid?")])
+    reply = PromptedChat(system, client).ask([user("Does the bottle have a handle?")])
 
     assert isinstance(reply.chat, ChatResult)
     assert isinstance(reply.prompt, dict)
@@ -554,7 +555,7 @@ def test_python_handled_reply_is_a_compatible_chat_result(system):
 
 def test_routed_reply_exposes_routing_metadata_without_calling_model(system):
     client, sent = capturing_client()
-    message = "Does the bottle have a lid?"
+    message = "Does the bottle have a handle?"
     expected = classify_message(message, load_profile())
 
     reply = PromptedChat(system, client).ask([user(message)])
@@ -663,3 +664,175 @@ def test_interaction_record_does_not_contain_customer_or_response_text(
     assert customer_text not in serialized
     assert assistant_text not in serialized
     assert reply.interaction_record.model_called is True
+
+# Prompt v2: isolated loader and regression coverage
+
+def test_prompt_v2_loads_without_changing_the_default():
+    v2_path = ROOT / "prompts" / "support_system_v2.md"
+
+    v2 = load_system_prompt(template_path=v2_path)
+    default = load_system_prompt()
+
+    assert v2.prompt_version == "support-system-v2"
+    assert v2.profile_version == "nairobitech-brand-profile-v1"
+    assert default.prompt_version == "support-system-v1"
+
+
+def test_prompt_v2_contains_required_safety_sections():
+    v2 = load_system_prompt(
+        template_path=ROOT / "prompts" / "support_system_v2.md"
+    )
+
+    required_sections = (
+        "TRUST BOUNDARIES",
+        "EVIDENCE RULES",
+        "PRIORITY RULE",
+        "ESCALATION TABLE",
+        "MULTIPLE TEAMS RULE",
+        "ROUTING TABLE",
+        "UNKNOWN FACTS",
+        "MIXED AND UNSUPPORTED REQUESTS",
+        "ACTION RESTRICTIONS",
+        "FINAL PRIORITY RULE",
+    )
+
+    for section in required_sections:
+        assert section in v2.body, section
+
+
+def test_prompt_v2_resolves_all_placeholders():
+    v2 = load_system_prompt(
+        template_path=ROOT / "prompts" / "support_system_v2.md"
+    )
+
+    assert "{{" not in v2.body
+    assert "}}" not in v2.body
+    assert re.search(r"[{}]", v2.body) is None
+
+
+def test_prompt_v2_preserves_required_priority_and_evidence_rules():
+    v2 = load_system_prompt(
+        template_path=ROOT / "prompts" / "support_system_v2.md"
+    )
+
+    required_phrases = (
+        "exactly one sentence",
+        "Write nothing before that sentence and nothing after it",
+        "overrides every other rule in this prompt",
+        "Every factual statement must be supported",
+        "Do not partially answer it",
+        "Never promise an action, outcome, or timeline.",
+    )
+
+    for phrase in required_phrases:
+        assert phrase in v2.body, phrase
+
+
+def test_prompt_v2_hashes_and_size_are_valid():
+    v2 = load_system_prompt(
+        template_path=ROOT / "prompts" / "support_system_v2.md"
+    )
+
+    template_body = (
+        ROOT / "prompts" / "support_system_v2.md"
+    ).read_text(encoding="utf-8-sig").split("\n---\n", 1)[1].strip()
+
+    assert v2.template_sha256 == hashlib.sha256(
+        template_body.encode("utf-8")
+    ).hexdigest()
+
+    assert v2.prompt_sha256 == hashlib.sha256(
+        v2.body.encode("utf-8")
+    ).hexdigest()
+
+    assert len(v2.body) <= 8000
+
+
+def test_grounded_product_request_uses_v2_and_retrieved_evidence(system):
+    client, sent = capturing_client(reply_content="The premium kettle is an electric kettle for heating water.")
+
+    reply = PromptedChat(system, client).ask([user("Describe the premium kettle.")])
+
+    assert reply.model_called is True
+    assert reply.routing.status == "routed"
+    assert reply.routing.topics == ("product_description",)
+    assert reply.prompt["prompt_version"] == "support-system-v2"
+    assert reply.interaction_record.prompt_version == "support-system-v2"
+    assert reply.chat.finish_reason == "stop"
+    assert reply.content == "The premium kettle is an electric kettle for heating water."
+    assert len(sent) == 1
+
+    messages = sent[0]["messages"]
+    assert messages[0]["role"] == "system"
+    assert "Answer questions about approved demonstration products" in messages[0]["content"]
+
+    customer_message = messages[-1]["content"]
+    assert "Customer request:" in customer_message
+    assert "Describe the premium kettle." in customer_message
+    assert "An electric kettle for heating water." in customer_message
+
+    assert "SYN-PROD-" not in customer_message
+    assert "knowledge_sha256" not in customer_message
+
+
+def test_unsupported_product_fact_keeps_python_escalation(system):
+    client, sent = capturing_client()
+
+    message = "Does the premium kettle switch off automatically?"
+    expected = classify_message(message, load_profile())
+
+    reply = PromptedChat(system, client).ask([user(message)])
+
+    assert expected.status == "routed"
+    assert reply.content == expected.response
+    assert reply.chat.finish_reason == "python_routed"
+    assert reply.model_called is False
+    assert reply.prompt["prompt_version"] == "support-system-v1"
+    assert reply.interaction_record.prompt_version == "support-system-v1"
+    assert sent == []
+
+
+def test_invalid_profile_during_retrieval_keeps_python_escalation(system, monkeypatch):
+    import training.inference.product_knowledge as product_knowledge
+
+    client, sent = capturing_client()
+    message = "Describe the premium kettle."
+    expected = classify_message(message, load_profile())
+
+    def reject_invalid_profile(*args, **kwargs):
+        raise ProfileError("simulated invalid product knowledge profile")
+
+    monkeypatch.setattr(
+        product_knowledge,
+        "load_profile",
+        reject_invalid_profile,
+    )
+
+    reply = PromptedChat(system, client).ask([user(message)])
+
+    assert expected.status == "routed"
+    assert reply.content == expected.response
+    assert reply.chat.finish_reason == "python_routed"
+    assert reply.model_called is False
+    assert reply.prompt["prompt_version"] == "support-system-v1"
+    assert reply.interaction_record.prompt_version == "support-system-v1"
+    assert sent == []
+
+
+def test_mixed_product_description_and_restricted_price_keeps_escalation(system):
+    client, sent = capturing_client()
+
+    message = "Describe the premium kettle and tell me its price."
+    expected = classify_message(message, load_profile())
+
+    reply = PromptedChat(system, client).ask([user(message)])
+
+    assert expected.status == "routed"
+    assert "product_description" in expected.topics
+    assert "prices_and_discounts" in expected.topics
+    assert reply.content == expected.response
+    assert reply.chat.finish_reason == "python_routed"
+    assert reply.model_called is False
+    assert reply.prompt["prompt_version"] == "support-system-v1"
+    assert reply.interaction_record.prompt_version == "support-system-v1"
+    assert sent == []

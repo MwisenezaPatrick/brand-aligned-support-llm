@@ -53,6 +53,7 @@ from training.inference.interaction_record import InteractionRecord
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TEMPLATE_PATH = ROOT / "prompts" / "support_system_v1.md"
+DEFAULT_GROUNDED_TEMPLATE_PATH = ROOT / "prompts" / "support_system_v2.md"
 SEPARATOR = "\n---\n"
 REQUIRED_HEADER_KEYS = ("prompt_version", "profile_version")
 PLACEHOLDERS = ("CATALOGUE", "ESCALATION_TABLE", "ROUTING_TABLE", "THREE_TEAM_EXAMPLE", "UNKNOWN_FACTS")
@@ -275,18 +276,90 @@ class PromptedChat:
         messages = build_messages(self._system, conversation)
         decision = classify_message(conversation[-1]["content"], self._system._profile)
         model_called = False
+        active_system = self._system
+        grounded_messages = None
+        grounded_system = None
+
+        # Only a single-turn, explicitly routed product question can enter the
+        # grounded v2 path. All setup failures fail closed to Python routing.
+        if decision.status == "routed" and len(conversation) == 1:
+            from training.inference.product_retrieval import retrieve_product_facts
+            from training.inference.product_knowledge import ProductKnowledgeError
+            from training.inference.model_eligibility import (
+                ALLOWED_ROUTING_TOPICS,
+                assess_model_eligibility,
+            )
+            from training.inference.grounded_messages import (
+                GroundedMessageError,
+                build_grounded_messages,
+            )
+
+            if decision.topics and all(
+                topic in ALLOWED_ROUTING_TOPICS for topic in decision.topics
+            ):
+                try:
+                    retrieval = retrieve_product_facts(conversation[-1]["content"])
+
+                    if retrieval.status == "matched":
+                        candidate_system = load_system_prompt(
+                            DEFAULT_GROUNDED_TEMPLATE_PATH,
+                            DEFAULT_PROFILE_PATH,
+                        )
+
+                        # Do not mix a v2 prompt rendered from a different
+                        # profile file with the router's active profile.
+                        same_profile = (
+                            candidate_system.profile_version
+                            == self._system.profile_version
+                            and candidate_system.profile_file_sha256
+                            == self._system.profile_file_sha256
+                        )
+
+                        if same_profile:
+                            eligibility = assess_model_eligibility(
+                                retrieval,
+                                decision,
+                                candidate_system.prompt_version,
+                            )
+
+                            if eligibility.eligible:
+                                grounded_messages = build_grounded_messages(
+                                    candidate_system,
+                                    conversation,
+                                    eligibility,
+                                )
+                                grounded_system = candidate_system
+
+                except (
+                    ProductKnowledgeError,
+                    ProfileError,
+                    PromptError,
+                    GroundedMessageError,
+                ):
+                    # Missing, invalid, or incompatible evidence/prompt:
+                    # retain the existing deterministic escalation.
+                    grounded_messages = None
+                    grounded_system = None
 
         if decision.status == "routed":
-            if not decision.response:
-                raise PromptError("the router returned a routed decision without a response")
-            chat = ChatResult(
-                content=decision.response,
-                finish_reason="python_routed",
-                prompt_tokens=None,
-                completion_tokens=None,
-                timings={},
-                wall_seconds=0.0,
-            )
+            if grounded_messages is not None and grounded_system is not None:
+                chat = self._client.chat(
+                    grounded_messages,
+                    settings or GenerationSettings(),
+                )
+                active_system = grounded_system
+                model_called = True
+            else:
+                if not decision.response:
+                    raise PromptError("the router returned a routed decision without a response")
+                chat = ChatResult(
+                    content=decision.response,
+                    finish_reason="python_routed",
+                    prompt_tokens=None,
+                    completion_tokens=None,
+                    timings={},
+                    wall_seconds=0.0,
+                )
         elif decision.status == "ambiguous":
             chat = ChatResult(
                 content="Could you clarify what you need help with?",
@@ -309,7 +382,7 @@ class PromptedChat:
             chat = self._client.chat(messages, settings or GenerationSettings())
             model_called = True
 
-        prompt_record = self._system.record()
+        prompt_record = active_system.record()
         interaction_record = InteractionRecord(
             routing_status=decision.status,
             topics=decision.topics,

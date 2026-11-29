@@ -59,7 +59,7 @@ def test_complete_interaction_pipeline(tmp_path):
     assistant = PromptedChat(system, client)
 
     customer_messages = [
-        "PRIVATE_ROUTED_MESSAGE_9F31A7: Does the bottle have a lid?",
+        "PRIVATE_ROUTED_MESSAGE_9F31A7: Does the bottle have a handle?",
         "PRIVATE_AMBIGUOUS_MESSAGE_8A21B4: I have a problem with my order.",
         "PRIVATE_ORDINARY_MESSAGE_7C52D9",
     ]

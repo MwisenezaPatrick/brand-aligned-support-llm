@@ -134,6 +134,7 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
             r"weight|dishwasher|microwave|care instructions|"
             r"what is it made of|comes with|included accessories|"
             r"accessories|automatic shut[- ]?off|shut[- ]?off|"
+            r"switch(?:es)? off|handle|"
             r"how large|how big)\b",
         ),
     ),
@@ -298,6 +299,31 @@ def _support_scope_response(profile: Profile) -> str:
         f"These questions are directed to {teams}, as appropriate."
     )
 
+def _catalogue_product_description_request(
+    message: str, profile: Profile
+) -> bool:
+    """Recognize description questions about explicitly named catalogue products."""
+    normalized = message.strip()
+
+    for product in sorted(profile.catalogue, key=len, reverse=True):
+        product_name = re.escape(product)
+
+        patterns = (
+            rf"\b(?:describe|description of|tell me about)\s+"
+            rf"(?:(?:the|a|an)\s+)?{product_name}(?=\b|['?])",
+            rf"\bwhat(?:\s+is|['?]s)\s+"
+            rf"(?:(?:the|a|an)\s+)?{product_name}(?=\b|['?])",
+        )
+
+        if any(
+            re.search(pattern, normalized, flags=re.IGNORECASE)
+            for pattern in patterns
+        ):
+            return True
+
+    return False
+
+
 def _catalogue_product_request(message: str) -> str | None:
     """Extract a specifically named product from a catalogue question."""
     patterns = (
@@ -367,6 +393,13 @@ def classify_message(message: str, profile: Profile) -> RoutingDecision:
             for pattern in patterns
         ):
             detected_topics.append(topic)
+
+    if (
+        "product_description" in profile.routing
+        and _catalogue_product_description_request(normalized, profile)
+        and "product_description" not in detected_topics
+    ):
+        detected_topics.append("product_description")
 
     if detected_topics:
         topics = tuple(detected_topics)

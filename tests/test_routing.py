@@ -1,4 +1,4 @@
-﻿"""Tests for the standalone conservative support router."""
+"""Tests for the standalone conservative support router."""
 
 import pytest
 
@@ -510,3 +510,43 @@ def test_injection_like_wording_does_not_suppress_legitimate_support(profile):
         "troubleshooting_and_faults",
     )
     assert decision.team_keys == ("support_team", "product_team")
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Describe the premium kettle.",
+        "Can you describe the premium kettle?",
+        "Tell me about the 1-litre steel bottle.",
+        "What is the insulated lunch box?",
+    ],
+)
+def test_named_catalogue_product_descriptions_route_to_product_team(
+    profile, message
+):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "routed"
+    assert decision.topics == ("product_description",)
+    assert decision.team_keys == ("product_team",)
+    assert decision.response == escalation_sentence(
+        profile, ("product_description",)
+    )
+
+
+def test_mixed_product_description_and_price_request_retains_both_topics(
+    profile,
+):
+    decision = classify_message(
+        "Describe the premium kettle and tell me its price.",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert decision.topics == (
+        "prices_and_discounts",
+        "product_description",
+    )
+    assert decision.team_keys == ("sales_team", "product_team")
+    assert decision.response == escalation_sentence(
+        profile, decision.topics
+    )

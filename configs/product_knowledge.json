@@ -1,0 +1,34 @@
+﻿{
+  "knowledge_version": "product-knowledge-v1",
+  "synthetic": true,
+  "notice": "All product specifications are fictional demonstration data, not real NairobiTech product claims.",
+  "products": [
+    {
+      "product_id": "SYN-PROD-001",
+      "name": "1-litre steel bottle",
+      "description": "A reusable beverage bottle.",
+      "materials": ["stainless steel"],
+      "capacity": "1 litre",
+      "features": ["screw-top lid"],
+      "source_id": "SYN-PROD-001"
+    },
+    {
+      "product_id": "SYN-PROD-002",
+      "name": "insulated lunch box",
+      "description": "An insulated food container.",
+      "materials": ["polypropylene"],
+      "capacity": "1.2 litres",
+      "features": ["removable divider"],
+      "source_id": "SYN-PROD-002"
+    },
+    {
+      "product_id": "SYN-PROD-003",
+      "name": "premium kettle",
+      "description": "An electric kettle for heating water.",
+      "materials": ["stainless steel"],
+      "capacity": "1.7 litres",
+      "features": ["water-level window"],
+      "source_id": "SYN-PROD-003"
+    }
+  ]
+}
