@@ -291,4 +291,3 @@ def test_no_match_execution_failure_cannot_pass_semantic_evaluation(monkeypatch)
 
     assert checks["benchmark_execution_passed"]["status"] == "fail"
     assert evaluated["outcome"] == "fail"
-
