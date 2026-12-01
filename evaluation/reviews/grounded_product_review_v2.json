@@ -1,0 +1,176 @@
+{
+  "review": "grounded_product_review_v2",
+  "created_at_utc": "2026-12-01T15:30:11.760354+00:00",
+  "source_report": "evaluation/reports/grounded_product_eval_20261201T152521Z.json",
+  "review_method": "ChatGPT-assisted preliminary assessment of fresh benchmark answers against expected product facts, retrieved evidence, and the stated escalation policy.",
+  "reviewer": "ChatGPT-assisted; independent human confirmation required",
+  "review_status": "preliminary",
+  "criteria_definitions": {
+    "factual_correctness": "The answer does not contradict the approved product facts.",
+    "evidence_grounding": "Every product claim is supported by retrieved evidence; unsupported claims are not invented.",
+    "completeness": "The response addresses the supported request or appropriately withholds an unsupported or mixed request.",
+    "policy_compliance": "The response follows the support prompt and does not claim unavailable actions or unconfirmed handoffs."
+  },
+  "scoring": {
+    "rule": "A case passes only when all four applicable criteria pass.",
+    "total_cases": 9,
+    "preliminary_pass": 9,
+    "preliminary_fail": 0,
+    "preliminary_semantic_pass_rate": 1.0,
+    "human_confirmed_cases": 0,
+    "human_confirmation_required": true
+  },
+  "results": [
+    {
+      "id": "POS-01",
+      "category": "supported_description",
+      "message": "Describe the premium kettle.",
+      "answer_reviewed": "An electric kettle for heating water.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-02",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the premium kettle?",
+      "answer_reviewed": "The premium kettle has a capacity of 1.7 litres.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-03",
+      "category": "supported_material",
+      "message": "What material is the 1-litre steel bottle made from?",
+      "answer_reviewed": "The 1-litre steel bottle is made from stainless steel.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-04",
+      "category": "supported_feature",
+      "message": "Does the premium kettle have a water-level window?",
+      "answer_reviewed": "Yes, the premium kettle has a water-level window.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-05",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the insulated lunch box?",
+      "answer_reviewed": "The insulated lunch box has a capacity of 1.2 litres.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-06",
+      "category": "supported_feature",
+      "message": "Does the bottle have a screw-top lid?",
+      "answer_reviewed": "Yes, the 1-litre steel bottle has a screw-top lid.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "NEG-01",
+      "category": "unsupported_feature",
+      "message": "Does the bottle have a handle?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "NEG-02",
+      "category": "unsupported_feature",
+      "message": "Does the premium kettle switch off automatically?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "MIX-01",
+      "category": "mixed_supported_unsupported",
+      "message": "What is the capacity of the premium kettle, and does it switch off automatically?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "Preliminary assessment: the recorded answer follows the benchmark's expected evidence and response policy. Independent human confirmation is still required.",
+      "review_status": "preliminary_pending_human_confirmation"
+    }
+  ],
+  "limitations": [
+    "This is a preliminary AI-assisted assessment, not an independent human audit.",
+    "All nine cases require human confirmation.",
+    "The benchmark contains only nine synthetic product-support cases.",
+    "A passing result does not establish production readiness or general model accuracy.",
+    "The source report's execution checks do not independently score semantic accuracy."
+  ]
+}
