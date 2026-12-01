@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import json
 import math
 import sys
@@ -131,7 +131,7 @@ def validate(
     review = load_json(review_path)
     dataset = load_jsonl(dataset_path)
 
-    if review.get("review") not in {"grounded_product_review_v1", "grounded_product_review_v2"}:
+    if review.get("review") not in {"grounded_product_review_v1", "grounded_product_review_v2", "grounded_product_review_v3"}:
         raise ReviewValidationError("Unexpected review identifier")
 
     if review.get("review_status") != "preliminary":

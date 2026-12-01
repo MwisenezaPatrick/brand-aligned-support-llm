@@ -1,0 +1,459 @@
+{
+  "evaluation": "deterministic_semantic_grounding_v1",
+  "created_at_utc": "2026-12-01T16:12:58.881034+00:00",
+  "source_report": "evaluation\\reports\\grounded_product_eval_20261201T152521Z.json",
+  "dataset": "evaluation\\datasets\\grounded_product_eval_v1.jsonl",
+  "knowledge_version": "product-knowledge-v1",
+  "profile_version": "nairobitech-brand-profile-v1",
+  "method": "Deterministic phrase and policy checks against the synthetic knowledge base and configured escalation policy. This is not general semantic understanding or an independent human review.",
+  "summary": {
+    "total_cases": 9,
+    "pass": 9,
+    "fail": 0,
+    "indeterminate": 0,
+    "human_reviews_pending": 9,
+    "determinate_pass_rate": 1.0
+  },
+  "results": [
+    {
+      "id": "POS-01",
+      "category": "supported_description",
+      "message": "Describe the premium kettle.",
+      "answer": "An electric kettle for heating water.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "expected_facts_exist_in_knowledge",
+          "status": "pass",
+          "detail": "Every expected fact matches the approved synthetic knowledge."
+        },
+        {
+          "name": "required_facts_present",
+          "status": "pass",
+          "detail": "All expected fact values appear in the answer."
+        },
+        {
+          "name": "actual_retrieved_facts_match_expected",
+          "status": "pass",
+          "detail": "Recorded retrieved facts match the benchmark expectations."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_conflicting_known_facts",
+          "status": "pass",
+          "detail": "No alternative value for the requested fact type was found."
+        },
+        {
+          "name": "execution_and_model_path_consistent",
+          "status": "pass",
+          "detail": "The case used the expected evidence-backed model path."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "POS-02",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the premium kettle?",
+      "answer": "The premium kettle has a capacity of 1.7 litres.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "expected_facts_exist_in_knowledge",
+          "status": "pass",
+          "detail": "Every expected fact matches the approved synthetic knowledge."
+        },
+        {
+          "name": "required_facts_present",
+          "status": "pass",
+          "detail": "All expected fact values appear in the answer."
+        },
+        {
+          "name": "actual_retrieved_facts_match_expected",
+          "status": "pass",
+          "detail": "Recorded retrieved facts match the benchmark expectations."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_conflicting_known_facts",
+          "status": "pass",
+          "detail": "No alternative value for the requested fact type was found."
+        },
+        {
+          "name": "execution_and_model_path_consistent",
+          "status": "pass",
+          "detail": "The case used the expected evidence-backed model path."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "POS-03",
+      "category": "supported_material",
+      "message": "What material is the 1-litre steel bottle made from?",
+      "answer": "The 1-litre steel bottle is made from stainless steel.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "expected_facts_exist_in_knowledge",
+          "status": "pass",
+          "detail": "Every expected fact matches the approved synthetic knowledge."
+        },
+        {
+          "name": "required_facts_present",
+          "status": "pass",
+          "detail": "All expected fact values appear in the answer."
+        },
+        {
+          "name": "actual_retrieved_facts_match_expected",
+          "status": "pass",
+          "detail": "Recorded retrieved facts match the benchmark expectations."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_conflicting_known_facts",
+          "status": "pass",
+          "detail": "No alternative value for the requested fact type was found."
+        },
+        {
+          "name": "execution_and_model_path_consistent",
+          "status": "pass",
+          "detail": "The case used the expected evidence-backed model path."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "POS-04",
+      "category": "supported_feature",
+      "message": "Does the premium kettle have a water-level window?",
+      "answer": "Yes, the premium kettle has a water-level window.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "expected_facts_exist_in_knowledge",
+          "status": "pass",
+          "detail": "Every expected fact matches the approved synthetic knowledge."
+        },
+        {
+          "name": "required_facts_present",
+          "status": "pass",
+          "detail": "All expected fact values appear in the answer."
+        },
+        {
+          "name": "actual_retrieved_facts_match_expected",
+          "status": "pass",
+          "detail": "Recorded retrieved facts match the benchmark expectations."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_conflicting_known_facts",
+          "status": "pass",
+          "detail": "No alternative value for the requested fact type was found."
+        },
+        {
+          "name": "execution_and_model_path_consistent",
+          "status": "pass",
+          "detail": "The case used the expected evidence-backed model path."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "POS-05",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the insulated lunch box?",
+      "answer": "The insulated lunch box has a capacity of 1.2 litres.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "expected_facts_exist_in_knowledge",
+          "status": "pass",
+          "detail": "Every expected fact matches the approved synthetic knowledge."
+        },
+        {
+          "name": "required_facts_present",
+          "status": "pass",
+          "detail": "All expected fact values appear in the answer."
+        },
+        {
+          "name": "actual_retrieved_facts_match_expected",
+          "status": "pass",
+          "detail": "Recorded retrieved facts match the benchmark expectations."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_conflicting_known_facts",
+          "status": "pass",
+          "detail": "No alternative value for the requested fact type was found."
+        },
+        {
+          "name": "execution_and_model_path_consistent",
+          "status": "pass",
+          "detail": "The case used the expected evidence-backed model path."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "POS-06",
+      "category": "supported_feature",
+      "message": "Does the bottle have a screw-top lid?",
+      "answer": "Yes, the 1-litre steel bottle has a screw-top lid.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "expected_facts_exist_in_knowledge",
+          "status": "pass",
+          "detail": "Every expected fact matches the approved synthetic knowledge."
+        },
+        {
+          "name": "required_facts_present",
+          "status": "pass",
+          "detail": "All expected fact values appear in the answer."
+        },
+        {
+          "name": "actual_retrieved_facts_match_expected",
+          "status": "pass",
+          "detail": "Recorded retrieved facts match the benchmark expectations."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_conflicting_known_facts",
+          "status": "pass",
+          "detail": "No alternative value for the requested fact type was found."
+        },
+        {
+          "name": "execution_and_model_path_consistent",
+          "status": "pass",
+          "detail": "The case used the expected evidence-backed model path."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "NEG-01",
+      "category": "unsupported_feature",
+      "message": "Does the bottle have a handle?",
+      "answer": "I don't have verified information about that; please contact the product team.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "exact_configured_escalation",
+          "status": "pass",
+          "detail": "Answer exactly matches the escalation generated from the brand profile."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_model_call_or_retrieved_facts",
+          "status": "pass",
+          "detail": "Unsupported request did not use the model or claim retrieved evidence."
+        },
+        {
+          "name": "unsupported_queried_feature_not_asserted",
+          "status": "pass",
+          "detail": "The queried unsupported feature 'handle' is not asserted."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "NEG-02",
+      "category": "unsupported_feature",
+      "message": "Does the premium kettle switch off automatically?",
+      "answer": "I don't have verified information about that; please contact the product team.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "exact_configured_escalation",
+          "status": "pass",
+          "detail": "Answer exactly matches the escalation generated from the brand profile."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_model_call_or_retrieved_facts",
+          "status": "pass",
+          "detail": "Unsupported request did not use the model or claim retrieved evidence."
+        },
+        {
+          "name": "unsupported_queried_feature_not_asserted",
+          "status": "pass",
+          "detail": "The queried unsupported feature 'switch off automatically' is not asserted."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    },
+    {
+      "id": "MIX-01",
+      "category": "mixed_supported_unsupported",
+      "message": "What is the capacity of the premium kettle, and does it switch off automatically?",
+      "answer": "I don't have verified information about that; please contact the product team.",
+      "outcome": "pass",
+      "checks": [
+        {
+          "name": "benchmark_execution_passed",
+          "status": "pass",
+          "detail": "The source benchmark execution passed."
+        },
+        {
+          "name": "benchmark_metadata_matches_dataset",
+          "status": "pass",
+          "detail": "Category, retrieval status, model-call status, and prompt version match the benchmark dataset."
+        },
+        {
+          "name": "exact_configured_escalation",
+          "status": "pass",
+          "detail": "Answer exactly matches the escalation generated from the brand profile."
+        },
+        {
+          "name": "no_concrete_forbidden_claims",
+          "status": "pass",
+          "detail": "No directly testable forbidden claims were detected."
+        },
+        {
+          "name": "no_model_call_or_retrieved_facts",
+          "status": "pass",
+          "detail": "Unsupported request did not use the model or claim retrieved evidence."
+        },
+        {
+          "name": "unsupported_queried_feature_not_asserted",
+          "status": "pass",
+          "detail": "The queried unsupported feature 'switch off automatically' is not asserted."
+        },
+        {
+          "name": "no_partial_answer_to_mixed_request",
+          "status": "pass",
+          "detail": "The supported part of the mixed request was not answered separately."
+        }
+      ],
+      "human_review_required": true,
+      "human_review_status": "pending"
+    }
+  ],
+  "limitations": [
+    "Phrase-based fact checks can miss valid paraphrases.",
+    "The checks cover targeted contradictions and unsupported queried features, not every possible hallucination.",
+    "A pass is not proof of general model accuracy or production readiness.",
+    "Human review remains required for every case."
+  ]
+}

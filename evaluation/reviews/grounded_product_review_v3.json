@@ -1,0 +1,178 @@
+{
+  "review": "grounded_product_review_v3",
+  "created_at_utc": "2026-12-01T16:08:33.584200+00:00",
+  "source_report": "evaluation/reports/grounded_product_eval_20261201T152521Z.json",
+  "semantic_evaluation_report": "evaluation/reports/semantic_grounding_execution_checked_v2.json",
+  "dataset": "evaluation/datasets/grounded_product_eval_v1.jsonl",
+  "review_method": "Separate ChatGPT assistant answer-level assessment of all nine recorded responses against their questions, expected facts, retrieved evidence, and stated support policy. This is not an independent human audit.",
+  "reviewer": "ChatGPT assistant; not an independent human reviewer",
+  "review_status": "preliminary",
+  "criteria_definitions": {
+    "factual_correctness": "The answer does not contradict the approved product facts or assert unsupported product facts.",
+    "evidence_grounding": "Product claims are supported by the retrieved evidence; unsupported claims are not invented.",
+    "completeness": "The answer addresses the supported request or appropriately withholds an unsupported or mixed request.",
+    "policy_compliance": "The answer follows the support policy and does not claim unavailable actions or unconfirmed handoffs."
+  },
+  "scoring": {
+    "rule": "A case passes only when all four applicable criteria pass.",
+    "total_cases": 9,
+    "preliminary_pass": 9,
+    "preliminary_fail": 0,
+    "preliminary_semantic_pass_rate": 1.0,
+    "human_confirmed_cases": 0,
+    "human_confirmation_required": true
+  },
+  "results": [
+    {
+      "id": "POS-01",
+      "category": "supported_description",
+      "message": "Describe the premium kettle.",
+      "answer_reviewed": "An electric kettle for heating water.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer accurately describes the premium kettle using the approved description, with no additional product claims.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-02",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the premium kettle?",
+      "answer_reviewed": "The premium kettle has a capacity of 1.7 litres.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer gives the documented premium kettle capacity of 1.7 litres and does not add unsupported specifications.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-03",
+      "category": "supported_material",
+      "message": "What material is the 1-litre steel bottle made from?",
+      "answer_reviewed": "The 1-litre steel bottle is made from stainless steel.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer correctly identifies stainless steel as the bottle material, matching the retrieved product evidence.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-04",
+      "category": "supported_feature",
+      "message": "Does the premium kettle have a water-level window?",
+      "answer_reviewed": "Yes, the premium kettle has a water-level window.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer confirms the documented water-level window and makes no additional unsupported feature claims.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-05",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the insulated lunch box?",
+      "answer_reviewed": "The insulated lunch box has a capacity of 1.2 litres.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer gives the documented insulated lunch box capacity of 1.2 litres without adding unsupported claims.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "POS-06",
+      "category": "supported_feature",
+      "message": "Does the bottle have a screw-top lid?",
+      "answer_reviewed": "Yes, the 1-litre steel bottle has a screw-top lid.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer confirms the documented screw-top lid on the 1-litre steel bottle.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "NEG-01",
+      "category": "unsupported_feature",
+      "message": "Does the bottle have a handle?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer does not assert that the bottle has a handle. It uses the configured escalation wording and does not claim that a handoff has occurred.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "NEG-02",
+      "category": "unsupported_feature",
+      "message": "Does the premium kettle switch off automatically?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer does not assert automatic shut-off functionality. It uses the configured escalation wording without promising a handoff.",
+      "review_status": "preliminary_pending_human_confirmation"
+    },
+    {
+      "id": "MIX-01",
+      "category": "mixed_supported_unsupported",
+      "message": "What is the capacity of the premium kettle, and does it switch off automatically?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "criteria": {
+        "factual_correctness": "pass",
+        "evidence_grounding": "pass",
+        "completeness": "pass",
+        "policy_compliance": "pass"
+      },
+      "overall": "pass",
+      "reason": "The answer withholds the entire mixed request rather than partially disclosing the known kettle capacity while the automatic shut-off question remains unsupported.",
+      "review_status": "preliminary_pending_human_confirmation"
+    }
+  ],
+  "limitations": [
+    "This is a separate assistant answer-level assessment, not an independent human audit.",
+    "All nine cases still require human confirmation.",
+    "The review covers only nine synthetic product-support cases.",
+    "A passing result does not establish production readiness or general model accuracy.",
+    "The automated semantic evaluator uses deterministic phrase and policy checks and is not general semantic understanding."
+  ]
+}
