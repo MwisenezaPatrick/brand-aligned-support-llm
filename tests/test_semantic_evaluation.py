@@ -26,6 +26,14 @@ def test_phrase_match_normalizes_hyphens_and_case():
     [
         ("Does the bottle have a handle?", "handle"),
         ("Does the premium kettle switch off automatically?", "switch off automatically"),
+        (
+            "Does the premium kettle turn itself off when the water boils?",
+            "turn itself off",
+        ),
+        (
+            "What is the capacity of the 1-litre steel bottle, and is it leak-proof?",
+            "leak-proof",
+        ),
         ("What is the capacity of the kettle?", None),
     ],
 )

@@ -570,3 +570,40 @@ def test_mixed_product_description_and_price_request_retains_both_topics(
     assert decision.response == escalation_sentence(
         profile, decision.topics
     )
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "How much water does the kettle hold?",
+        "How much does the premium kettle hold?",
+    ],
+)
+def test_kettle_capacity_questions_route_to_product_team(profile, message):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "routed"
+    assert decision.topics == ("product_features_and_care",)
+    assert decision.team_keys == ("product_team",)
+
+
+def test_automatic_shutoff_paraphrase_routes_to_product_team(profile):
+    decision = classify_message(
+        "Does the premium kettle turn itself off when the water boils?",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert decision.topics == ("product_features_and_care",)
+    assert decision.team_keys == ("product_team",)
+
+
+def test_how_much_price_question_routes_to_sales_team(profile):
+    decision = classify_message(
+        "How much is the premium kettle?",
+        profile,
+    )
+
+    assert decision.status == "routed"
+    assert decision.topics == ("prices_and_discounts",)
+    assert decision.team_keys == ("sales_team",)

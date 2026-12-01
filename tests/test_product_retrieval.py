@@ -315,3 +315,27 @@ def test_module_returns_evidence_not_generated_answers(knowledge):
     assert isinstance(result, ProductRetrievalResult)
     assert isinstance(result.facts[0], RetrievedFact)
     assert not hasattr(result, "answer")
+
+
+def test_material_question_recognizes_made_out_of(knowledge):
+    result = retrieve_product_facts(
+        "What is the bottle made out of?",
+        knowledge,
+    )
+
+    assert result.status == "matched"
+    assert len(result.facts) == 1
+    assert result.facts[0].fact_type == "material"
+    assert result.facts[0].fact_value == "stainless steel"
+
+
+def test_mixed_material_and_leak_proof_request_returns_no_partial_evidence(
+    knowledge,
+):
+    result = retrieve_product_facts(
+        "Is the 1-litre steel bottle made of stainless steel and leak-proof?",
+        knowledge,
+    )
+
+    assert result.status == "no_match"
+    assert result.facts == ()

@@ -80,7 +80,7 @@ _DESCRIPTION_PATTERN = re.compile(
 )
 
 _MATERIAL_PATTERN = re.compile(
-    r"\b(material|materials|made of|made from|what .* made of)\b",
+    r"\b(material|materials|made of|made from|made out of|what .* made of)\b",
     re.IGNORECASE,
 )
 
@@ -108,7 +108,7 @@ _UNLISTED_PROPERTY_PATTERN = re.compile(
     r"\b(cold|hot|warm|cool|temperature)\b|"
     r"\b(insulation|thermal retention|temperature retention)\b|"
     r"\b(switch(?:es)?\s+off|shut(?:s)?\s+off|"
-    r"auto(?:matic(?:ally)?)?[\s-]+shut[\s-]*off)\b",
+    r"turn(?:s)? itself off|leak[- ]?proof|auto(?:matic(?:ally)?)?[\s-]+shut[\s-]*off)\b",
     re.IGNORECASE,
 )
 

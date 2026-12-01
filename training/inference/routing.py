@@ -26,7 +26,7 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "prices_and_discounts",
         (
-            r"\b(price|prices|how much|discount|discounts|"
+            r"\b(price|prices|discount|discounts|how much(?!\s+.{0,40}\bhold\b)|"
             r"special offer|promo code|promotion)\b|"
             r"(?<!delivery )\b(cost|costs)\b",
         ),
@@ -130,10 +130,11 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "product_features_and_care",
         (
+            r"\bhow much\b.{0,40}\bhold\b|"
             r"\b(lid|capacity|material|dimensions|size|colour|color|"
             r"weight|water[- ]?level window|dishwasher|microwave|care instructions|"
             r"what is it made of|comes with|included accessories|"
-            r"accessories|automatic shut[- ]?off|shut[- ]?off|"
+            r"accessories|divider|leak[- ]?proof|turn(?:s)? itself off|automatic shut[- ]?off|shut[- ]?off|"
             r"switch(?:es)? off|handle|"
             r"how large|how big)\b",
         ),

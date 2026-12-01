@@ -137,6 +137,8 @@ def requested_unsupported_feature(message: str) -> str | None:
         r"\bdoes\s+it\s+(.+?)[?.]",
         r"\bdoes\s+(?:the\s+)?(?:[a-z0-9-]+\s+){0,5}"
         r"(switch(?:es)?\s+off\s+automatically)[?.]",
+        r"(turn(?:s)? itself off)\b",
+        r"\bis\s+it\s+(.+?)[?.]",
     )
     for pattern in patterns:
         match = re.search(pattern, message, flags=re.IGNORECASE)

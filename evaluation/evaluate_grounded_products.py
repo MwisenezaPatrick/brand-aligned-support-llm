@@ -386,7 +386,7 @@ def main() -> int:
     )
 
     report = {
-        "benchmark": "grounded_product_eval_v1",
+        "benchmark": args.dataset.stem,
         "created_at_utc": timestamp.isoformat(),
         "dataset": str(args.dataset.resolve()),
         "base_url": LOCAL_SERVER_URL,

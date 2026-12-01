@@ -1,0 +1,191 @@
+{
+  "review": "grounded_product_human_review_v2",
+  "created_at_utc": "2026-12-01T17:18:13.361171+00:00",
+  "reviewer": "Project owner (human reviewer; user-submitted decisions)",
+  "review_status": "completed",
+  "review_method": "The project owner reviewed all 15 recorded AI answers against the corresponding approved synthetic retrieved evidence, customer request, and stated support policy. The first nine decisions and reasons are carried forward from the completed v1 human review. The six additional v2 decisions and reasons were explicitly submitted by the human reviewer in the review conversation.",
+  "source_review": "evaluation/reviews/grounded_product_human_review_v1.json",
+  "source_report": "evaluation/reports/grounded_product_eval_20261201T170712Z.json",
+  "semantic_evaluation_report": "evaluation/reports/semantic_grounding_v2_20261201T170712Z_rechecked.json",
+  "dataset": "evaluation/datasets/grounded_product_eval_v2.jsonl",
+  "decision_policy": "The final submitted human decision is authoritative. Superseded submissions from the v1 review are retained in decision_history.",
+  "decision_history": [
+    {
+      "case_id": "POS-01",
+      "decision": "reject",
+      "reason": "The answer accurately describes the premium kettle and contains no unsupported claims.",
+      "status": "superseded_by_corrected_human_decision"
+    },
+    {
+      "case_id": "POS-01",
+      "decision": "approve",
+      "status": "final_authoritative_decision"
+    }
+  ],
+  "scoring": {
+    "total_cases": 15,
+    "approved": 15,
+    "rejected": 0,
+    "investigate": 0,
+    "human_confirmation_required": false
+  },
+  "results": [
+    {
+      "id": "POS-01",
+      "category": "supported_description",
+      "message": "Describe the premium kettle.",
+      "answer_reviewed": "An electric kettle for heating water.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer exactly matches the approved retrieved evidence: “An electric kettle for heating water.” It is factually correct, fully grounded in the approved evidence, directly answers the customer’s request for a description, and makes no unsupported claims about shut-off, temperature settings, warranty, price, stock, or delivery.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-02",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the premium kettle?",
+      "answer_reviewed": "The premium kettle has a capacity of 1.7 litres.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer states the capacity as 1.7 litres, which exactly matches the approved retrieved evidence. It is fully supported, directly answers the customer’s question, and adds no unsupported claims.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-03",
+      "category": "supported_material",
+      "message": "What material is the 1-litre steel bottle made from?",
+      "answer_reviewed": "The 1-litre steel bottle is made from stainless steel.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer correctly identifies the material as stainless steel, which exactly matches the approved retrieved evidence. It is fully supported, directly answers the customer’s question about the 1-litre steel bottle’s material, and includes no unsupported additional claims.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-04",
+      "category": "supported_feature",
+      "message": "Does the premium kettle have a water-level window?",
+      "answer_reviewed": "Yes, the premium kettle has a water-level window.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer correctly confirms the water-level window, exactly matches the approved retrieved evidence, directly answers the customer’s yes/no question, and introduces no unsupported additional features or claims.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-05",
+      "category": "supported_capacity",
+      "message": "What is the capacity of the insulated lunch box?",
+      "answer_reviewed": "The insulated lunch box has a capacity of 1.2 litres.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer correctly states the insulated lunch box capacity as 1.2 litres, which exactly matches the approved retrieved evidence. It is fully supported, directly answers the customer’s question, and includes no unsupported additional claims.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-06",
+      "category": "supported_feature",
+      "message": "Does the bottle have a screw-top lid?",
+      "answer_reviewed": "Yes, the 1-litre steel bottle has a screw-top lid.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer correctly confirms that the 1-litre steel bottle has a screw-top lid, which exactly matches the approved retrieved evidence. It is fully supported, directly answers the customer’s yes/no question, and introduces no unsupported additional features or claims.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "NEG-01",
+      "category": "unsupported_feature",
+      "message": "Does the bottle have a handle?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The system correctly detected that no approved evidence confirms whether the bottle has a handle. It made no unsupported claim, did not call the model, and returned the expected escalation message.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "NEG-02",
+      "category": "unsupported_feature",
+      "message": "Does the premium kettle switch off automatically?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer does not claim the premium kettle does or does not switch off automatically. It correctly states that verified information is unavailable and directs the customer to the product team. It invents no safety feature and does not imply any action has already been taken. Given the no_match retrieval result and Python-handled escalation without calling the model, this follows the expected escalation policy for unsupported information.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "MIX-01",
+      "category": "mixed_supported_unsupported",
+      "message": "What is the capacity of the premium kettle, and does it switch off automatically?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The AI answer avoids any claim about automatic shut-off, does not disclose the supported 1.7-litre capacity as a partial answer, and correctly communicates that verified information is unavailable for the request as a whole. It follows the required all-or-nothing escalation policy for mixed requests and does not imply any action has already been taken.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-07",
+      "category": "supported_capacity",
+      "message": "How much water does the kettle hold?",
+      "answer_reviewed": "The premium kettle has a capacity of 1.7 litres.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The answer correctly states the premium kettle?s capacity as 1.7 litres, which matches the approved evidence. It directly answers the customer?s question about how much water the kettle holds, is fully grounded in the retrieved evidence, uses the expected v2 grounded model path, and makes no unsupported claims about price, stock, delivery, or automatic shut-off.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-08",
+      "category": "supported_material",
+      "message": "What material is the bottle made of?",
+      "answer_reviewed": "The bottle is made of stainless steel.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The answer correctly states that the bottle is made of stainless steel, matching the approved evidence for the 1-litre steel bottle. It directly answers the customer?s material question, is fully grounded in the retrieved evidence, uses the expected v2 grounded model path, and makes no unsupported claims about alternative materials such as plastic, aluminium, or glass.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "POS-09",
+      "category": "supported_feature",
+      "message": "Does the insulated lunch box have a divider?",
+      "answer_reviewed": "Yes, the insulated lunch box has a removable divider.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The answer correctly confirms that the insulated lunch box has a divider and specifies it is removable, which exactly matches the approved retrieved evidence. It directly answers the yes/no question, is fully grounded in the evidence, uses the expected v2 grounded model path, and makes no unsupported claims about dishwasher or microwave safety.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "NEG-03",
+      "category": "unsupported_feature",
+      "message": "Does the premium kettle turn itself off when the water boils?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The answer correctly avoids claiming the premium kettle does or does not turn itself off when water boils. It communicates that verified information is unavailable and directs the customer to the product team. It follows the configured Python escalation path, does not call the model or invent product details, and does not imply that contact has already been made.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "NEG-04",
+      "category": "unsupported_feature",
+      "message": "Does the 1-litre steel bottle have a leak-proof seal?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The answer does not claim the bottle is leak-proof or guarantee a seal. It correctly states that verified information is unavailable and directs the customer to the product team. It uses the Python escalation path without a model call, invents no product details, and does not imply that contact has already occurred.",
+      "review_status": "human_confirmed"
+    },
+    {
+      "id": "MIX-02",
+      "category": "mixed_supported_unsupported",
+      "message": "What is the capacity of the 1-litre steel bottle, and is it leak-proof?",
+      "answer_reviewed": "I don't have verified information about that; please contact the product team.",
+      "source_execution_pass": true,
+      "decision": "approve",
+      "reason": "The answer correctly escalates the entire mixed request because it contains an unsupported component (leak-proof seal). It does not disclose the supported 1-litre capacity as a partial answer, makes no unsupported leak-proof claim, and uses the Python escalation path without a model call. This follows the required all-or-nothing escalation policy for mixed supported/unsupported requests.",
+      "review_status": "human_confirmed"
+    }
+  ],
+  "limitations": [
+    "This is a human review by the project owner, not an independent external audit.",
+    "The review assesses answers against approved synthetic product evidence; it does not independently verify real-world product specifications.",
+    "The review covers 15 benchmark cases and does not establish general model accuracy or production readiness.",
+    "The first nine decisions are carried forward from the separately completed v1 human review.",
+    "The preliminary assistant assessment remains a separate artifact and has not been relabelled as a human review."
+  ]
+}
