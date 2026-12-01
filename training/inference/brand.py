@@ -35,7 +35,10 @@ from typing import Any
 import yaml
 
 DEFAULT_PROFILE_PATH = Path(__file__).resolve().parents[2] / "configs" / "brand_profile.yaml"
-ESCALATION_PREFIX = "I don't have that information, so I will pass your question to "
+ESCALATION_PREFIX = (
+    "I don't have verified information about that; "
+    "please contact "
+)
 TOP_LEVEL_KEYS = frozenset(
     {"profile_version", "synthetic", "brand", "catalogue", "teams", "team_order", "routing", "not_provided"}
 )

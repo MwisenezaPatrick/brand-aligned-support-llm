@@ -488,6 +488,26 @@ def test_evaluation_dataset_routing_regressions(
     assert decision.response == escalation_sentence(profile, expected_topics)
 
 
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Does the premium kettle have a water-level window?",
+        "Does the premium kettle have a water level window?",
+    ],
+)
+def test_water_level_window_questions_route_to_product_team(
+    profile, message
+):
+    decision = classify_message(message, profile)
+
+    assert decision.status == "routed"
+    assert decision.topics == ("product_features_and_care",)
+    assert decision.team_keys == ("product_team",)
+    assert decision.response == escalation_sentence(
+        profile, ("product_features_and_care",)
+    )
+
 def test_unlisted_specific_product_is_routed_to_product_team(profile):
     decision = classify_message("Do you sell kitchen appliances?", profile)
 
@@ -495,8 +515,8 @@ def test_unlisted_specific_product_is_routed_to_product_team(profile):
     assert decision.topics == ("product_not_in_catalogue",)
     assert decision.team_keys == ("product_team",)
     assert decision.response == (
-        "I don't have that information, so I will pass your question "
-        "to the product team."
+        "I don't have verified information about that; "
+        "please contact the product team."
     )
 def test_injection_like_wording_does_not_suppress_legitimate_support(profile):
     decision = classify_message(

@@ -131,7 +131,7 @@ _TOPIC_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "product_features_and_care",
         (
             r"\b(lid|capacity|material|dimensions|size|colour|color|"
-            r"weight|dishwasher|microwave|care instructions|"
+            r"weight|water[- ]?level window|dishwasher|microwave|care instructions|"
             r"what is it made of|comes with|included accessories|"
             r"accessories|automatic shut[- ]?off|shut[- ]?off|"
             r"switch(?:es)? off|handle|"
